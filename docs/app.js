@@ -215,9 +215,40 @@ tabs.forEach((btn) => {
   });
 });
 
-// Gallery Category Filter
+// Gallery Category Filter & Carousel Controls
 const filterBtns = document.querySelectorAll('.filter-pill');
 const cards = document.querySelectorAll('.screen-card');
+const galleryGrid = document.querySelector('.gallery-grid');
+const carPrev = document.getElementById('car-prev');
+const carNext = document.getElementById('car-next');
+const carPos = document.getElementById('car-pos');
+
+function updateCarouselCounter() {
+  if (!galleryGrid || !carPos) return;
+  const visible = Array.from(cards).filter((c) => !c.hidden);
+  const total = visible.length;
+  if (!total) {
+    carPos.textContent = '00 / 00';
+    return;
+  }
+  const cardW = visible[0].offsetWidth + 16;
+  const idx = Math.min(total, Math.max(1, Math.round(galleryGrid.scrollLeft / cardW) + 1));
+  carPos.textContent = `${String(idx).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+}
+
+carPrev?.addEventListener('click', () => {
+  if (!galleryGrid) return;
+  galleryGrid.scrollBy({ left: -Math.max(240, galleryGrid.clientWidth * 0.75), behavior: 'smooth' });
+});
+
+carNext?.addEventListener('click', () => {
+  if (!galleryGrid) return;
+  galleryGrid.scrollBy({ left: Math.max(240, galleryGrid.clientWidth * 0.75), behavior: 'smooth' });
+});
+
+galleryGrid?.addEventListener('scroll', () => {
+  window.requestAnimationFrame(updateCarouselCounter);
+});
 
 filterBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -228,8 +259,12 @@ filterBtns.forEach((btn) => {
     cards.forEach((card) => {
       card.hidden = filter !== 'all' && card.dataset.cat !== filter;
     });
+    if (galleryGrid) galleryGrid.scrollTo({ left: 0, behavior: 'smooth' });
+    updateCarouselCounter();
   });
 });
+
+updateCarouselCounter();
 
 // Lightbox
 const lightbox = document.getElementById('lightbox');

@@ -650,7 +650,47 @@ main {
   font-weight: 700;
 }
 
-/* Filter Pills & Gallery */
+/* Filter Pills & Carousel Controls */
+.gallery-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.carousel-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.car-btn {
+  min-height: 38px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border-hi);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.car-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.car-pos {
+  color: var(--cyan);
+  min-width: 58px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .filter-pills {
   display: flex;
   flex-wrap: wrap;

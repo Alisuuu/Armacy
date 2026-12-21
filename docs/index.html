@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <div class="tui-backdrop" aria-hidden="true"></div>
@@ -207,11 +207,18 @@
           <h2>15 distinct screens captured on device</h2>
           <p>Filter by subsystem or tap any frame to inspect in full resolution.</p>
         </div>
-        <div class="filter-pills" role="group" aria-label="Filter screenshots">
-          <button class="filter-pill is-active" data-filter="all">[all:15]</button>
-          <button class="filter-pill" data-filter="linux">[linux/wm]</button>
-          <button class="filter-pill" data-filter="themes">[themes/ui]</button>
-          <button class="filter-pill" data-filter="dev">[dev/build]</button>
+        <div class="gallery-controls">
+          <div class="filter-pills" role="group" aria-label="Filter screenshots">
+            <button class="filter-pill is-active" data-filter="all">[all:15]</button>
+            <button class="filter-pill" data-filter="linux">[linux/wm]</button>
+            <button class="filter-pill" data-filter="themes">[themes/ui]</button>
+            <button class="filter-pill" data-filter="dev">[dev/build]</button>
+          </div>
+          <div class="carousel-nav" aria-label="Carousel controls">
+            <button id="car-prev" class="car-btn" type="button" aria-label="Previous screenshots">[←]</button>
+            <span id="car-pos" class="car-pos">01 / 15</span>
+            <button id="car-next" class="car-btn" type="button" aria-label="Next screenshots">[→]</button>
+          </div>
         </div>
       </div>
 
@@ -358,6 +365,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
