@@ -1,0 +1,121 @@
+app "Ports & Processes" {
+  meta { owl: 15; description: "Inspect listening ports, running processes, kill PIDs, and test local dev servers"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "ports & processes"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <circle cx="88" cy="128" r="24" fill="#A6E3A1"/>
+    <circle cx="168" cy="84" r="20" fill="#9CCFD8"/>
+    <circle cx="168" cy="172" r="20" fill="#EB6F92"/>
+    <path d="M108 116L150 92M108 140L150 164" stroke="#E8EAED" stroke-width="10" stroke-linecap="round"/>
+  </svg>"""
+
+  state filterTxt = ""
+  state customCmd = ""
+  let filterField = filterTxt
+  let customCmdField = customCmd
+
+  source netData = cmd("""python3 -c '
+import json, os, glob
+
+ports = []
+for proto, path in [("tcp", "/proc/net/tcp"), ("tcp6", "/proc/net/tcp6")]:
+    try:
+        with open(path) as f:
+            lines = f.readlines()[1:]
+        for ln in lines:
+            cols = ln.split()
+            if len(cols) >= 4 and cols[3] == "0A":
+                port = int(cols[1].split(":")[1], 16)
+                ports.append({"proto": proto, "port": port, "inode": cols[9] if len(cols) > 9 else ""})
+    except Exception:
+        pass
+
+procs = []
+for p in glob.glob("/proc/[0-9]*"):
+    pid = os.path.basename(p)
+    try:
+        with open(f"{p}/comm") as f:
+            comm = f.read().strip()
+        with open(f"{p}/cmdline") as f:
+            cmd = f.read().replace("\x00", " ").strip()
+        if comm:
+            procs.append({"pid": pid, "comm": comm, "cmd": cmd[:90]})
+    except Exception:
+        pass
+
+seen = set()
+uniq_ports = []
+for x in sorted(ports, key=lambda r: r["port"]):
+    k = (x["proto"], x["port"])
+    if k not in seen:
+        seen.add(k)
+        uniq_ports.append(x)
+
+print(json.dumps({"ports": uniq_ports[:40], "procs": procs[:40]}))
+'""") every 4s json
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "ports & processes"; style: huge; bold: true }
+    Text { text: "live listeners and running Linux processes"; style: muted }
+
+    Row { gap: 8
+      Button { text: "http :8080"; onTap: terminal("python3 -m http.server 8080", "http:8080") }
+      Button { text: "node :3000"; onTap: terminal("npx serve -l 3000 || python3 -m http.server 3000", "node:3000") }
+      Button { text: "htop"; onTap: terminal("htop || top", "htop") }
+    }
+
+    Text { text: "listening ports (${len((netData ?? {}).ports ?? [])})"; style: title }
+    Column { gap: 8
+      for p in (netData ?? {}).ports ?? [] key "${p.proto}_${p.port}" {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 12
+          Row { gap: 8; align: center
+            Text { text: ":${p.port}"; color: accent; bold: true; width: 72 }
+            Text { text: p.proto; color: muted; width: 48 }
+            Spacer { weight: 1 }
+            Button { text: "copy url"; onTap: copy("http://127.0.0.1:${p.port}") }
+            Button { text: "curl"; onTap: terminal("curl -i http://127.0.0.1:${p.port}", "curl:${p.port}") }
+          }
+        }
+      }
+      if len((netData ?? {}).ports ?? []) == 0 {
+        Text { text: "no listening ports detected"; color: muted; style: small }
+      }
+    }
+
+    Text { text: "filter processes"; style: title }
+    Input { placeholder: "filter by name (node, python, java...)"; text: filterField; onChange: filterTxt = value; onSubmit: filterTxt = value }
+
+    Column { gap: 8
+      for pr in ((netData ?? {}).procs ?? []).filter(x => trim(filterTxt) == "" || contains(lower(x.comm + " " + x.cmd), lower(trim(filterTxt)))) key pr.pid {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 12
+          Column { gap: 6
+            Row { gap: 8; align: center
+              Text { text: pr.comm; bold: true; weight: 1 }
+              Text { text: "pid ${pr.pid}"; color: muted; style: small }
+              Button { text: "kill"; color: red; onTap: run("kill -9 ${pr.pid}") }
+            }
+            if pr.cmd != "" {
+              Text { text: pr.cmd; color: muted; style: small }
+            }
+          }
+        }
+      }
+    }
+
+    Text { text: "run shell command"; style: title }
+    Row { gap: 8
+      Input { placeholder: "e.g. ps aux | head"; text: customCmdField; onChange: customCmd = value; onSubmit: customCmd = value; weight: 1 }
+      Button { text: "run"; onTap: { if trim(customCmd) != "" { terminal(trim(customCmd), "shell") } } }
+    }
+  }
+}

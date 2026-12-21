@@ -1,0 +1,76 @@
+app "Test Runner" {
+  meta { owl: 15; description: "Auto-detect and run tests across Android Gradle, Node, Python pytest, Rust cargo, and Go projects"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "test runner"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <path d="M94 56h68M108 56v42l-40 76a22 22 0 0 0 19 32h82a22 22 0 0 0 19-32l-40-76V56" fill="none" stroke="#A6E3A1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>"""
+
+  state baseDir = "/sdcard/Download/dev"
+  let baseDirField = baseDir
+
+  source projects = cmd("""python3 -c '
+import json, os
+root = ${sh(trim(baseDir))}
+res = []
+if os.path.isdir(root):
+    for d in sorted(os.listdir(root)):
+        p = os.path.join(root, d)
+        if not os.path.isdir(p) or d.startswith("."): continue
+        kind = ""
+        cmd = ""
+        if os.path.isfile(os.path.join(p, "build.gradle.kts")) or os.path.isfile(os.path.join(p, "gradlew")):
+            kind = "android/gradle"
+            cmd = f"cd {p!r} && bash gradlew test"
+        elif os.path.isfile(os.path.join(p, "package.json")):
+            kind = "node/npm"
+            cmd = f"cd {p!r} && npm test"
+        elif os.path.isfile(os.path.join(p, "pytest.ini")) or os.path.isfile(os.path.join(p, "pyproject.toml")):
+            kind = "python/pytest"
+            cmd = f"cd {p!r} && pytest"
+        elif os.path.isfile(os.path.join(p, "Cargo.toml")):
+            kind = "rust/cargo"
+            cmd = f"cd {p!r} && cargo test"
+        elif os.path.isfile(os.path.join(p, "go.mod")):
+            kind = "go"
+            cmd = f"cd {p!r} && go test ./..."
+        if kind:
+            res.append({"name": d, "path": p, "kind": kind, "cmd": cmd})
+print(json.dumps(res))
+'""") every 8s json
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "test runner"; style: huge; bold: true }
+    Text { text: "detects Gradle, pytest, npm, cargo, and go"; style: muted }
+
+    Input { placeholder: "workspace root"; text: baseDirField; onChange: baseDir = value; onSubmit: baseDir = value }
+
+    Column { gap: 8
+      for proj in projects ?? [] key proj.path {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 14
+          Column { gap: 8
+            Row { gap: 8; align: center
+              Text { text: proj.name; bold: true; weight: 1 }
+              Text { text: proj.kind; color: accent; style: small }
+            }
+            Text { text: proj.path; color: muted; style: small }
+            Row { gap: 8
+              Button { text: "run tests"; color: accent; onTap: terminal(proj.cmd, "test ${proj.name}") }
+              Button { text: "open shell"; onTap: terminal("cd ${sh(proj.path)} && ls -la", proj.name) }
+            }
+          }
+        }
+      }
+      if len(projects ?? []) == 0 {
+        Text { text: "no test projects found in ${baseDir}"; color: muted; style: small }
+      }
+    }
+  }
+}

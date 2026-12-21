@@ -135,6 +135,27 @@ fun GuiAppsPanel(
     var widgetInstallNonce by remember { mutableStateOf(0) }
     var previewModalWidget by remember { mutableStateOf<StoreWidgetEntry?>(null) }
 
+    LaunchedEffect(Unit) {
+        val added = withContext(Dispatchers.IO) {
+            runCatching {
+                val destDir = File(sandboxHomeDir(), ".config/omarchy-apps").apply { mkdirs() }
+                val names = context.assets.list("owl-tools")?.filter { it.endsWith(".owl") }.orEmpty()
+                var count = 0
+                names.forEach { name ->
+                    val target = File(destDir, name)
+                    if (!target.exists()) {
+                        context.assets.open("owl-tools/$name").use { inp ->
+                            target.outputStream().use { out -> inp.copyTo(out) }
+                        }
+                        count++
+                    }
+                }
+                count
+            }.getOrDefault(0)
+        }
+        if (added > 0) widgetInstallNonce++
+    }
+
     LaunchedEffect(appsTab, owlStoreAppsMode) {
         if (appsTab == 1 && !owlStoreAppsMode && storeWidgets.isEmpty() && !isLoadingWidgets) {
             isLoadingWidgets = true

@@ -1,0 +1,112 @@
+app "HTTP & API Tester" {
+  meta { owl: 15; description: "Send real HTTP/REST requests (GET, POST, PUT, DELETE), inspect status, latency, headers and JSON"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "http & api tester"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <path d="M56 128h144M144 76l56 52-56 52" fill="none" stroke="#9CCFD8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="64" cy="128" r="14" fill="#EB6F92"/>
+  </svg>"""
+
+  state method = "GET"
+  state urlInput = "https://api.github.com/zen"
+  state bodyInput = ""
+  state headerInput = ""
+  let urlField = urlInput
+  let bodyField = bodyInput
+  let headerField = headerInput
+
+  source lastRes = cmd("cat ~/.cache/armacy-http-last.json 2>/dev/null || echo '{\"status\":0,\"time_ms\":0,\"body\":\"Tap Send to execute request\",\"headers\":\"\"}'") every 1s json
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "http & api tester"; style: huge; bold: true }
+    Text { text: "real curl-backed REST client"; style: muted }
+
+    Row { gap: 6
+      for m in ["GET", "POST", "PUT", "DELETE"] key m {
+        Button {
+          text: m
+          color: method == m ? accent : muted
+          onTap: method = m
+        }
+      }
+    }
+
+    Input { placeholder: "https://..."; text: urlField; onChange: urlInput = value; onSubmit: urlInput = value }
+
+    Row { gap: 6
+      Button { text: "localhost:3000"; onTap: urlInput = "http://127.0.0.1:3000" }
+      Button { text: "localhost:8080"; onTap: urlInput = "http://127.0.0.1:8080" }
+      Button { text: "github zen"; onTap: urlInput = "https://api.github.com/zen" }
+    }
+
+    Input { placeholder: "optional header (e.g. Authorization: Bearer ...)"; text: headerField; onChange: headerInput = value; onSubmit: headerInput = value }
+
+    if method == "POST" || method == "PUT" {
+      Input { placeholder: "{\"key\": \"value\"}"; text: bodyField; onChange: bodyInput = value; onSubmit: bodyInput = value }
+    }
+
+    Row { gap: 8
+      Button {
+        text: "send ${method}"
+        color: accent
+        onTap: run("""python3 -c '
+import json, subprocess, time, os
+url = ${sh(trim(urlInput))}
+method = ${sh(method)}
+body = ${sh(bodyInput)}
+hdr = ${sh(trim(headerInput))}
+cmd = ["curl", "-sS", "-i", "-X", method, "--max-time", "15"]
+if hdr:
+    cmd += ["-H", hdr]
+if body and method in ("POST", "PUT"):
+    cmd += ["-H", "Content-Type: application/json", "-d", body]
+cmd.append(url)
+t0 = time.time()
+p = subprocess.run(cmd, capture_output=True, text=True)
+dt = int((time.time() - t0) * 1000)
+raw = p.stdout if p.returncode == 0 else (p.stderr or "Request failed")
+parts = raw.split("\r\n\r\n", 1)
+if len(parts) < 2:
+    parts = raw.split("\n\n", 1)
+headers = parts[0] if parts else ""
+resp_body = parts[1] if len(parts) > 1 else raw
+status = 0
+for line in headers.splitlines():
+    if line.startswith("HTTP/"):
+        toks = line.split()
+        if len(toks) > 1 and toks[1].isdigit():
+            status = int(toks[1])
+try:
+    resp_body = json.dumps(json.loads(resp_body), indent=2, ensure_ascii=False)
+except Exception:
+    pass
+out = {"status": status, "time_ms": dt, "headers": headers[:1200], "body": resp_body[:8000]}
+os.makedirs(os.path.expanduser("~/.cache"), exist_ok=True)
+with open(os.path.expanduser("~/.cache/armacy-http-last.json"), "w") as f:
+    json.dump(out, f)
+'""")
+      }
+      Button { text: "copy curl"; onTap: copy("curl -i -X ${method} '${trim(urlInput)}'") }
+      Button { text: "in terminal"; onTap: terminal("curl -i -X ${method} ${sh(trim(urlInput))}", "curl") }
+    }
+
+    Box {
+      radius: 12 * corners
+      background: surface
+      padding: 14
+      Column { gap: 10
+        Row { gap: 8; align: center
+          Text { text: "status: ${(lastRes ?? {}).status ?? 0}"; color: ((lastRes ?? {}).status ?? 0) >= 200 && ((lastRes ?? {}).status ?? 0) < 300 ? accent : red; bold: true }
+          Spacer { weight: 1 }
+          Text { text: "${(lastRes ?? {}).time_ms ?? 0} ms"; color: muted; style: small }
+          Button { text: "copy"; onTap: copy((lastRes ?? {}).body ?? "") }
+        }
+        Text { text: (lastRes ?? {}).body ?? ""; style: small }
+      }
+    }
+  }
+}

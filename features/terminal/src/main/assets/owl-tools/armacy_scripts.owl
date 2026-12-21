@@ -1,0 +1,117 @@
+app "Userscripts & Dev Scripts" {
+  meta { owl: 15; description: "Tampermonkey-style userscripts, dev automation scripts (.sh/.py/.js), create, run, and inspect logs"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "userscripts & scripts"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <path d="M90 88L48 128l42 40M166 88l42 40-42 40M142 72l-28 112" fill="none" stroke="#F6C177" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>"""
+
+  state scriptName = ""
+  state scriptCode = ""
+  state scriptLang = "sh"
+  let nameField = scriptName
+  let codeField = scriptCode
+
+  source scripts = cmd("""python3 -c '
+import json, os, glob
+
+d = os.path.expanduser("~/.config/armacy-scripts")
+os.makedirs(d, exist_ok=True)
+if not os.listdir(d):
+    samples = {
+        "clean-gradle-tmp.sh": "#!/bin/bash\nrm -rf ~/.gradle/caches/*/fileHashes ~/.gradle/daemon/*/*.log\necho \"Cleaned temporary Gradle logs\"\n",
+        "scan-local-ports.py": "#!/usr/bin/env python3\nimport socket\nfor p in [3000, 5173, 8000, 8080, 11434]:\n    s = socket.socket()\n    s.settimeout(0.2)\n    ok = s.connect_ex((\"127.0.0.1\", p)) == 0\n    print(f\"port {p}: {\"OPEN\" if ok else \"closed\"}\")\n    s.close()\n",
+        "eruda-devtools.user.js": "// ==UserScript==\n// @name         Eruda Mobile DevTools\n// @match        *://*/*\n// ==/UserScript==\n(function(){var s=document.createElement(\"script\");s.src=\"https://cdn.jsdelivr.net/npm/eruda\";s.onload=()=>eruda.init();document.body.appendChild(s);})();\n"
+    }
+    for k, v in samples.items():
+        with open(os.path.join(d, k), "w") as f:
+            f.write(v)
+
+items = []
+for p in sorted(glob.glob(f"{d}/*")):
+    if os.path.isfile(p):
+        with open(p, errors="replace") as f:
+            txt = f.read()
+        items.append({"name": os.path.basename(p), "path": p, "preview": txt[:180], "full": txt, "ext": os.path.splitext(p)[1]})
+print(json.dumps(items))
+'""") every 3s json
+
+  source lastOut = cmd("cat ~/.cache/armacy-script-out.txt 2>/dev/null || echo 'Ready. Run any script to see output.'") every 2s
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "userscripts & scripts"; style: huge; bold: true }
+    Text { text: "stored in ~/.config/armacy-scripts"; style: muted }
+
+    Column { gap: 8
+      for s in scripts ?? [] key s.name {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 14
+          Column { gap: 8
+            Row { gap: 8; align: center
+              Text { text: s.name; bold: true; weight: 1 }
+              Text { text: s.ext; color: accent; style: small }
+            }
+            Text { text: s.preview; color: muted; style: small }
+            Row { gap: 8
+              if s.ext == ".js" {
+                Button { text: "copy js"; onTap: copy(s.full) }
+                Button { text: "bookmarklet"; onTap: copy("javascript:" + s.full) }
+              } else {
+                Button {
+                  text: "run"
+                  color: accent
+                  onTap: run("timeout 20 ${s.ext == '.py' ? 'python3' : 'bash'} ${sh(s.path)} > ~/.cache/armacy-script-out.txt 2>&1")
+                }
+                Button { text: "terminal"; onTap: terminal("${s.ext == '.py' ? 'python3' : 'bash'} ${sh(s.path)}", s.name) }
+              }
+              Button { text: "rm"; color: red; onTap: run("rm -f ${sh(s.path)}") }
+            }
+          }
+        }
+      }
+    }
+
+    Text { text: "last output"; style: title }
+    Box {
+      radius: 10 * corners
+      background: surface
+      padding: 12
+      Text { text: lastOut ?? ""; style: small }
+    }
+
+    Text { text: "new script"; style: title }
+    Row { gap: 6
+      for lang in ["sh", "py", "user.js"] key lang {
+        Button { text: ".${lang}"; color: scriptLang == lang ? accent : muted; onTap: scriptLang = lang }
+      }
+    }
+    Input { placeholder: "script name (e.g. check-git)"; text: nameField; onChange: scriptName = value; onSubmit: scriptName = value }
+    Input { placeholder: "script code or command..."; text: codeField; onChange: scriptCode = value; onSubmit: scriptCode = value }
+    Button {
+      text: "save script"
+      color: accent
+      onTap: {
+        if trim(scriptName) != "" && trim(scriptCode) != "" {
+          run("""python3 -c '
+import os
+n = ${sh(trim(scriptName))}
+ext = ${sh(scriptLang)}
+if not n.endswith("." + ext): n = n + "." + ext
+d = os.path.expanduser("~/.config/armacy-scripts")
+os.makedirs(d, exist_ok=True)
+with open(os.path.join(d, n), "w") as f:
+    f.write(${sh(scriptCode)} + "\n")
+'""")
+          scriptName = ""
+          scriptCode = ""
+        }
+      }
+    }
+  }
+}

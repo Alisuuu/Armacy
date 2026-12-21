@@ -1,0 +1,75 @@
+app "Linux & SDK Doctor" {
+  meta { owl: 15; description: "Check installed Linux dev tools, compilers, SDKs, disk space, and one-tap apt install"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "linux & sdk doctor"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <path d="M128 52v152M52 128h152" stroke="#EB6F92" stroke-width="24" stroke-linecap="round"/>
+  </svg>"""
+
+  source report = cmd("""python3 -c '
+import json, shutil, subprocess
+
+tools = [
+    ("git", "git"), ("python3", "python3"), ("node", "nodejs"), ("npm", "npm"),
+    ("java", "default-jdk"), ("adb", "adb"), ("clang", "clang"), ("cmake", "cmake"),
+    ("jq", "jq"), ("curl", "curl"), ("rg", "ripgrep"), ("sqlite3", "sqlite3")
+]
+rows = []
+for bin_name, pkg in tools:
+    path = shutil.which(bin_name)
+    ver = ""
+    if path:
+        try:
+            out = subprocess.check_output([bin_name, "--version"], stderr=subprocess.STDOUT, text=True, timeout=2).splitlines()[0]
+            ver = out[:56]
+        except Exception:
+            ver = "installed"
+    rows.append({"bin": bin_name, "pkg": pkg, "ok": bool(path), "ver": ver})
+
+df = ""
+try:
+    df = subprocess.check_output(["df", "-h", "/"], text=True, timeout=2).splitlines()[-1]
+except Exception:
+    pass
+
+print(json.dumps({"tools": rows, "df": df}))
+'""") every 10s json
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "linux & sdk doctor"; style: huge; bold: true }
+    Text { text: "toolchain versions & apt quick-install"; style: muted }
+
+    Box {
+      radius: 10 * corners
+      background: surface
+      padding: 12
+      Column { gap: 6
+        Text { text: "storage /"; color: accent; bold: true }
+        Text { text: (report ?? {}).df ?? "checking..."; style: small }
+      }
+    }
+
+    Column { gap: 8
+      for t in (report ?? {}).tools ?? [] key t.bin {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 12
+          Row { gap: 8; align: center
+            Text { text: t.bin; bold: true; width: 84 }
+            Text { text: t.ok ? t.ver : "missing"; color: t.ok ? accent : red; style: small; weight: 1 }
+            if !t.ok {
+              Button { text: "install"; onTap: terminal("apt update && apt install -y ${t.pkg}", "apt ${t.pkg}") }
+            }
+          }
+        }
+      }
+    }
+
+    Button { text: "apt update && upgrade"; onTap: terminal("apt update && apt upgrade -y", "apt upgrade") }
+  }
+}
