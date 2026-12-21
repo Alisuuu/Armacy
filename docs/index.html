@@ -9,37 +9,35 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <div class="tui-backdrop" aria-hidden="true"></div>
 
-  <!-- Tmux / Waybar TUI Header -->
+  <!-- Clean Fixed TUI Header -->
   <header class="tui-bar">
     <div class="tui-bar-inner">
       <div class="tui-bar-left">
-        <span class="tui-mode">NORMAL</span>
         <a class="brand" href="#top" aria-label="Armacy home">
-          <img src="assets/armacy-icon.png" alt="Armacy icon" width="22" height="22" />
-          <span>armacy</span>
+          <img src="assets/armacy-icon.png" alt="Armacy icon" width="26" height="26" />
+          <span>Armacy</span>
         </a>
-        <span class="tui-sep">|</span>
-        <span id="live-clock" class="tui-clock">--:--:--</span>
+        <span class="tui-meta"><span class="dot-live" aria-hidden="true"></span> <span id="live-clock" class="tui-clock">proot</span></span>
       </div>
 
-      <nav class="tui-nav" aria-label="TUI Panes">
-        <a class="is-active" href="#top">[0] hero</a>
-        <a href="#bento">[1] system</a>
-        <a href="#workspace">[2] tour</a>
-        <a href="#gallery">[3] screens</a>
-        <a href="#credits">[4] credits</a>
+      <nav class="tui-nav" aria-label="Primary navigation">
+        <a class="is-active" href="#top">0:home</a>
+        <a href="#bento">1:system</a>
+        <a href="#workspace">2:tour</a>
+        <a href="#gallery">3:screens</a>
+        <a href="#credits">4:credits</a>
       </nav>
 
       <div class="tui-bar-right">
-        <button id="cmd-trigger" class="tui-cmd-btn" type="button" aria-label="Open TUI command palette">[ctrl+k] cmd</button>
+        <button id="cmd-trigger" class="tui-cmd-btn" type="button" aria-label="Open TUI command palette">Ctrl+K</button>
         <a class="tui-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
-          <span>git:Alisuuu/Armacy</span>
-          <span>↗</span>
+          <span>GitHub</span>
+          <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
