@@ -1020,8 +1020,17 @@ main {
 }
 
 @media (max-width: 640px) {
+  .tui-bar-inner {
+    padding: 0.55rem 0.9rem;
+  }
+
+  main {
+    padding: 1.5rem 0.85rem 3.5rem;
+    gap: 2.25rem;
+  }
+
   .tui-pane {
-    padding: 2rem 1.05rem 1.4rem;
+    padding: 1.85rem 0.95rem 1.35rem;
   }
 
   .tui-meta,
@@ -1040,6 +1049,26 @@ main {
   .stage-device.is-left,
   .stage-device.is-right {
     width: 155px;
+  }
+
+  .bento-media,
+  .stage-screen {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .workspace-list {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0.45rem;
+    padding-bottom: 0.35rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ws-tab {
+    width: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .gallery-grid {
