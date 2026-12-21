@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -1009,15 +1010,41 @@ internal fun FileExplorerItemRow(
                 )
             }
 
+            val universalRunner =
+                remember(file.absolutePath) {
+                    if (file.isDirectory) null else universalRunCommand(file)
+                }
+            if (universalRunner != null) {
+                Surface(
+                    onClick = {
+                        val parentPath = file.parent ?: ""
+                        onRunScript("${universalRunner.first}: ${file.name}", universalRunner.second, parentPath)
+                    },
+                    shape = OmarchyTokens.TagShape,
+                    color = OmarchyTokens.PanelBg,
+                    border = BorderStroke(1.dp, OmarchyTokens.Green.copy(alpha = 0.55f)),
+                    modifier = Modifier.padding(end = 4.dp),
+                ) {
+                    Text(
+                        text = "▶",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = OmarchyTokens.Green,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                    )
+                }
+            }
+
             Box {
                 IconButton(
                     onClick = { showMenu = true },
                     modifier = Modifier.size(32.dp),
                 ) {
                     Icon(
-                        painter = painterResource(drawables.settings),
+                        imageVector = Icons.Default.MoreVert,
                         contentDescription = strings.omarchy_options_cd.getString(),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -1286,9 +1313,9 @@ internal fun FileExplorerItemRow(
                             )
                         }
 
-                        if (ext in listOf("js", "ts", "mjs", "cjs")) {
+                        if (universalRunner != null) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(strings.omarchy_run_with_node)) },
+                                text = { Text(stringResource(strings.omarchy_run_universal, universalRunner.first)) },
                                 leadingIcon = {
                                     Icon(
                                         painter = painterResource(drawables.bolt),
@@ -1299,10 +1326,12 @@ internal fun FileExplorerItemRow(
                                 onClick = {
                                     showMenu = false
                                     val parentPath = file.parent ?: ""
-                                    onRunScript("Node: ${file.name}", "node \"${file.absolutePath}\"", parentPath)
+                                    onRunScript("${universalRunner.first}: ${file.name}", universalRunner.second, parentPath)
                                 },
                             )
+                        }
 
+                        if (ext in listOf("js", "ts", "mjs", "cjs")) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(strings.omarchy_start_node_live)) },
                                 leadingIcon = {
@@ -1320,42 +1349,6 @@ internal fun FileExplorerItemRow(
                                         "node \"${file.absolutePath}\" || npx nodemon \"${file.absolutePath}\"",
                                         parentPath,
                                     )
-                                },
-                            )
-                        }
-
-                        if (ext == "py") {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(strings.omarchy_run_with_python)) },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(drawables.bolt),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                },
-                                onClick = {
-                                    showMenu = false
-                                    val parentPath = file.parent ?: ""
-                                    onRunScript("Python: ${file.name}", "python3 \"${file.absolutePath}\"", parentPath)
-                                },
-                            )
-                        }
-
-                        if (ext == "sh") {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(strings.omarchy_run_with_bash)) },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(drawables.terminal),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                },
-                                onClick = {
-                                    showMenu = false
-                                    val parentPath = file.parent ?: ""
-                                    onRunScript("Bash: ${file.name}", "bash \"${file.absolutePath}\"", parentPath)
                                 },
                             )
                         }
@@ -1566,5 +1559,26 @@ internal fun DrawerActionItem(
                 modifier = Modifier.padding(start = 6.dp),
             )
         }
+    }
+}
+
+private fun universalRunCommand(file: File): Pair<String, String>? {
+    val path = file.absolutePath
+    return when (file.extension.lowercase(Locale.ROOT)) {
+        "py" -> "Python" to "python3 \"$path\""
+        "js", "mjs", "cjs" -> "Node.js" to "node \"$path\""
+        "ts", "tsx" -> "TypeScript" to "(npx tsx \"$path\" || npx ts-node \"$path\")"
+        "lua" -> "Lua" to "(luajit \"$path\" || lua5.4 \"$path\" || lua \"$path\")"
+        "sh", "bash", "zsh" -> "Shell" to "bash \"$path\""
+        "rb" -> "Ruby" to "ruby \"$path\""
+        "go" -> "Go" to "go run \"$path\""
+        "c" -> "C (gcc)" to "gcc \"$path\" -o /tmp/armacy_run.out && /tmp/armacy_run.out"
+        "cpp", "cc", "cxx" -> "C++ (g++)" to "g++ \"$path\" -o /tmp/armacy_run.out && /tmp/armacy_run.out"
+        "rs" -> "Rust" to "rustc \"$path\" -o /tmp/armacy_run.out && /tmp/armacy_run.out"
+        "php" -> "PHP" to "php \"$path\""
+        "pl" -> "Perl" to "perl \"$path\""
+        "java" -> "Java" to "java \"$path\""
+        "kt" -> "Kotlin" to "kotlinc \"$path\" -include-runtime -d /tmp/armacy_run.jar && java -jar /tmp/armacy_run.jar"
+        else -> null
     }
 }

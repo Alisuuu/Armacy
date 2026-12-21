@@ -436,4 +436,5 @@
     <string name="omarchy_audit_lower">auditar</string>
     <string name="omarchy_clear_ls_lower">limpar ls</string>
     <string name="omarchy_clear_lower">limpar</string>
+    <string name="omarchy_run_universal">▶ Executar (%s)</string>
 </resources>
