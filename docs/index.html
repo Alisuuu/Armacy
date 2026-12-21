@@ -3,163 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Armacy — Ubuntu proot &amp; Omarchy Workspace for Android</title>
-  <meta name="description" content="Armacy brings an Ubuntu proot Linux shell, Omarchy Waybar &amp; tiling, 545+ OWL widgets, TUI/GUI apps, Gradle build studio, and AI devtools to Android." />
+  <title>Armacy — Pocket Linux Workstation for Android</title>
+  <meta name="description" content="Ubuntu proot, Omarchy tiling &amp; Waybar, 545+ OWL widgets, TUI/GUI apps, Theme Store with blur, Gradle APK studio, and 15 AI dev agents." />
   <link rel="icon" type="image/png" href="assets/armacy-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
-  <header class="waybar">
-    <div class="waybar-inner">
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Floating Studio Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
       <a class="brand" href="#top" aria-label="Armacy home">
-        <img src="assets/armacy-icon.png" alt="Armacy app icon" width="28" height="28" />
-        <span class="brand-name">Armacy</span>
+        <img src="assets/armacy-icon.png" alt="Armacy icon" width="30" height="30" />
+        <span>Armacy</span>
       </a>
 
-      <nav class="waybar-nav" aria-label="Primary navigation">
-        <a href="#pillars">Features</a>
-        <a href="#explorer">Modules</a>
-        <a href="#gallery">Screens</a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="#bento">Capabilities</a>
+        <a href="#workspace">Workspace</a>
+        <a href="#gallery">Gallery</a>
         <a href="#credits">Credits</a>
       </nav>
 
-      <a class="waybar-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="topbar-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
+        <span>GitHub</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
     </div>
   </header>
 
   <main id="top">
-    <!-- Asymmetric Split Hero -->
+    <!-- Cinematic Layered Hero -->
     <section class="hero">
-      <div class="hero-copy">
-        <p class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span> Android 8.0+ · Ubuntu proot · GPL-3.0</p>
-        <h1>A complete Linux workstation in your pocket.</h1>
-        <p class="hero-lead">
-          Armacy pairs a real Ubuntu proot shell with an Omarchy Waybar, window tiling, 545+ OWL widgets, TUI/GUI apps, a theme store with blur, and an on-device Gradle studio.
+      <div class="hero-copy reveal">
+        <div class="hero-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Ubuntu proot · Omarchy Waybar · Android 8.0+</span>
+        </div>
+        <h1>A desktop-class Linux workstation in your pocket.</h1>
+        <p class="hero-sub">
+          Full Ubuntu arm64 shell, Hyprland-style window tiling, 545+ OWL widgets, TUI &amp; X11 apps, Omarchy Theme Store with blur, and an on-device Android Gradle studio.
         </p>
         <div class="hero-actions">
-          <a class="btn-primary" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
+          <a class="cta-primary" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
+            Explore on GitHub
+          </a>
+          <a class="cta-secondary" href="#workspace">
+            Inspect 15 Screens
+          </a>
         </div>
       </div>
 
-      <div class="hero-visual">
-        <div class="device-card">
-          <img src="assets/showcase-terminal.png" alt="Armacy Ubuntu proot zsh shell with Omarchy Waybar and custom wallpaper" />
-        </div>
+      <!-- 3-Device Staged Composition (Portrait Only) -->
+      <div class="hero-stage reveal" aria-label="Armacy interface preview">
+        <figure class="stage-device is-left">
+          <img src="assets/showcase-themes-page.png" alt="Armacy Theme Studio with wallpaper and blur controls" />
+        </figure>
+        <figure class="stage-device is-center">
+          <img src="assets/showcase-terminal.png" alt="Armacy Ubuntu proot terminal with Omarchy Waybar" />
+        </figure>
+        <figure class="stage-device is-right">
+          <img src="assets/showcase-tiling.png" alt="Armacy window tiling launcher" />
+        </figure>
       </div>
     </section>
 
-    <!-- 2-Column Zig-Zag Feature Pillars -->
-    <section id="pillars" class="pillars">
-      <div class="section-head">
-        <h2>Designed like a desktop, built for Android</h2>
-        <p>Every workspace mode integrates directly with the underlying Ubuntu sandbox and hardware keyboard.</p>
+    <!-- Editorial Bento Showcase -->
+    <section id="bento" class="section-block">
+      <div class="section-header reveal">
+        <span class="section-kicker">Architecture</span>
+        <h2>Built as a complete environment, not just a shell.</h2>
+        <p>Every tool—from window tiling and theming to Android APK compilation—lives inside one cohesive Waybar-driven interface.</p>
       </div>
 
-      <article class="zigzag-row">
-        <div class="zigzag-media">
-          <img src="assets/showcase-tiling.png" alt="Armacy +tile window tiling launcher" loading="lazy" />
-        </div>
-        <div class="zigzag-copy">
-          <span class="mono-tag">Window Tiling</span>
-          <h3>Split and tile any workspace pane</h3>
-          <p>Tap <code>+tile</code> in the Waybar to launch Terminal, Files, Editor, Build, or Design side-by-side or stacked—bringing Hyprland-style tiling ergonomics to Android.</p>
-          <ul class="feature-list">
-            <li>Live split ratio controls and quick pane switching</li>
-            <li>Hardware keyboard shortcuts and mouse support</li>
-            <li>Single-row Waybar in landscape desktop mode</li>
-          </ul>
-        </div>
-      </article>
+      <div class="bento-grid">
+        <article class="bento-card is-wide reveal">
+          <div class="bento-copy">
+            <span class="bento-tag">Window Manager</span>
+            <h3>Tile and split any workspace pane</h3>
+            <p>Tap <code>+tile</code> in the Waybar to launch Terminal, Files, Editor, Build, or Design side-by-side with live split ratios and full hardware keyboard &amp; mouse support.</p>
+          </div>
+          <div class="bento-media">
+            <img src="assets/showcase-tiling.png" alt="Armacy tiling window manager" loading="lazy" />
+          </div>
+        </article>
 
-      <article class="zigzag-row is-reversed">
-        <div class="zigzag-media">
-          <img src="assets/showcase-widgets-store.png" alt="Armacy Widgets Store with 545+ OWL widgets" loading="lazy" />
-        </div>
-        <div class="zigzag-copy">
-          <span class="mono-tag">Widgets &amp; Apps</span>
-          <h3>545+ OWL widgets and TUI/GUI app launcher</h3>
-          <p>Pin live widgets like GitHub Trending, clocks, weather boards, and Spotify vinyl players to your home workspace, or launch tools like <code>ollama</code>, <code>omagit</code>, and Linux GUI apps.</p>
-          <ul class="feature-list">
-            <li>Built-in Widgets Store with 545+ installable widgets</li>
-            <li>Terminal Store for one-tap <code>apt</code> CLI packages</li>
-            <li>X11/VNC display integration for Linux desktop apps</li>
-          </ul>
-        </div>
-      </article>
+        <article class="bento-card reveal">
+          <div class="bento-copy">
+            <span class="bento-tag">Widgets &amp; Apps</span>
+            <h3>545+ OWL widgets &amp; apt store</h3>
+            <p>Pin live widgets to Home, browse 545+ community widgets, or install <code>btop++</code>, <code>fastfetch</code>, and GUI apps in one tap.</p>
+          </div>
+          <div class="bento-media">
+            <img src="assets/showcase-widgets-store.png" alt="Armacy 545+ Widgets Store" loading="lazy" />
+          </div>
+        </article>
 
-      <article class="zigzag-row">
-        <div class="zigzag-media">
-          <img src="assets/showcase-themes-page.png" alt="Armacy Theme Studio with live preview, wallpapers, opacity and blur" loading="lazy" />
-        </div>
-        <div class="zigzag-copy">
-          <span class="mono-tag">Omarchy Themes</span>
-          <h3>Full theme store, wallpapers, opacity &amp; blur</h3>
-          <p>Browse the built-in Omarchy Store or paste any GitHub repository URL. Armacy parses <code>colors.toml</code>, terminal configs, <code>hyprland.conf</code> rounding, and bundled wallpapers automatically.</p>
-          <ul class="feature-list">
-            <li>Live terminal preview with opacity and blur sliders</li>
-            <li>Pick bundled wallpapers or images from your device</li>
-            <li>Syncs <code>~/.config/omarchy/current/</code> symlinks for CLI tools</li>
-          </ul>
-        </div>
-      </article>
+        <article class="bento-card reveal">
+          <div class="bento-copy">
+            <span class="bento-tag">Omarchy Themes</span>
+            <h3>Store, wallpapers, opacity &amp; blur</h3>
+            <p>Install any Omarchy theme from GitHub. Parses <code>colors.toml</code>, terminal configs, rounding tokens, and bundled wallpapers.</p>
+          </div>
+          <div class="bento-media">
+            <img src="assets/showcase-store.png" alt="Omarchy Theme Store inside Armacy" loading="lazy" />
+          </div>
+        </article>
 
-      <article class="zigzag-row is-reversed">
-        <div class="zigzag-media">
-          <img src="assets/showcase-build.png" alt="Armacy Android Gradle Build Studio" loading="lazy" />
-        </div>
-        <div class="zigzag-copy">
-          <span class="mono-tag">On-Device IDE</span>
-          <h3>Gradle Build Studio, XML Design &amp; AI Agents</h3>
-          <p>Create Android projects from templates, compile Debug/Release APKs and AABs, inspect XML layouts visually, and run 15 integrated AI coding agents.</p>
-          <ul class="feature-list">
-            <li>Real-time compilation logs and automatic cache cleaner</li>
-            <li>Visual XML layout previewer and property inspector</li>
-            <li>File explorer with ZIP backup and Node/HTTP servers</li>
-          </ul>
-        </div>
-      </article>
+        <article class="bento-card is-wide reveal">
+          <div class="bento-copy">
+            <span class="bento-tag">On-Device IDE</span>
+            <h3>Gradle APK Studio, XML Design &amp; 15 AI Agents</h3>
+            <p>Scaffold Android apps, stream live Gradle build logs, inspect XML layouts visually, and run 15 integrated coding agents with real-time system telemetry.</p>
+          </div>
+          <div class="bento-media">
+            <img src="assets/showcase-devtools.png" alt="Armacy DevTools with sysmon and 15 AI agents" loading="lazy" />
+          </div>
+        </article>
+      </div>
     </section>
 
-    <!-- Interactive Module Explorer -->
-    <section id="explorer" class="explorer">
-      <div class="section-head">
-        <h2>Interactive module explorer</h2>
-        <p>Select any of the 14 modules below to inspect its screen and capabilities.</p>
+    <!-- Interactive Workspace Switcher -->
+    <section id="workspace" class="section-block">
+      <div class="section-header reveal">
+        <span class="section-kicker">Interactive Tour</span>
+        <h2>Inspect every screen of the workstation.</h2>
+        <p>Select a module below to preview the exact hardware capture and its capabilities.</p>
       </div>
 
-      <div class="explorer-grid">
-        <div class="explorer-tabs" role="tablist" aria-label="Armacy workspace modules">
-          <button class="exp-tab is-active" role="tab" aria-selected="true" data-key="terminal">0:term · Ubuntu Shell</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="tiling">+tile · Window Tiling</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="home">1:home · Projects &amp; Widgets</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="widgetsStore">Widgets Store (545+)</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="apps">6:apps · TUI &amp; GUI Launcher</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="terminalStore">Terminal Store (apt)</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="themesPage">Theme Studio &amp; Blur</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="omarchyStore">Omarchy Theme Store</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="themesQuick">Omarchy Quick Switcher</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="clock">Waybar Clock &amp; Notify</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="files">2:files · Explorer &amp; Servers</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="build">4:build · Gradle Studio</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="design">5:design · Layout Studio</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="devtools">8:devtools · 15 AI Agents</button>
-          <button class="exp-tab" role="tab" aria-selected="false" data-key="settings">Settings &amp; ZIP Backup</button>
+      <div class="workspace-shell reveal">
+        <div class="workspace-list" role="tablist" aria-label="Armacy modules">
+          <button class="ws-tab is-active" role="tab" aria-selected="true" data-key="terminal">0:term · Ubuntu Shell</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="tiling">+tile · Window Tiling</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="home">1:home · Projects &amp; Widgets</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="widgetsStore">Widgets Store (545+)</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="apps">6:apps · TUI &amp; GUI Apps</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="terminalStore">Terminal Store (apt)</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="themesPage">Theme Studio &amp; Blur</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="omarchyStore">Omarchy Theme Store</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="themesQuick">Omarchy Quick Switcher</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="clock">Waybar Clock &amp; Notify</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="files">2:files · Explorer &amp; Servers</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="build">4:build · Gradle Studio</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="design">5:design · Layout Studio</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="devtools">8:devtools · 15 AI Agents</button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="settings">Settings &amp; ZIP Backup</button>
         </div>
 
-        <div class="explorer-stage">
-          <div class="stage-media">
+        <div class="workspace-stage">
+          <div class="stage-screen">
             <img id="stage-img" src="assets/showcase-terminal.png" alt="Armacy terminal running zsh on Ubuntu arm64" />
           </div>
-          <div class="stage-copy">
-            <span id="stage-badge" class="mono-tag">0:term</span>
+          <div class="stage-details">
+            <span id="stage-badge" class="bento-tag">0:term</span>
             <h3 id="stage-title">Full Ubuntu proot shell with Omarchy Waybar</h3>
             <p id="stage-desc">
-              Run standard Linux CLI tools, zsh, Node.js, Python, and Git inside an isolated arm64 sandbox without root. Wallpapers, opacity, blur, and Termux extra-keys work together seamlessly.
+              Run standard Linux CLI tools, zsh, Node.js, Python, and Git inside an isolated arm64 sandbox without root. Custom wallpapers, opacity, blur, and Termux extra-keys work together seamlessly.
             </p>
-            <ul id="stage-points" class="feature-list">
+            <ul id="stage-points" class="stage-points">
               <li>Multi-session tabs with persistent background processes</li>
               <li>Full hardware keyboard shortcuts and mouse support</li>
               <li>Dynamic border radius and translucency from Omarchy themes</li>
@@ -169,107 +174,119 @@
       </div>
     </section>
 
-    <!-- Full Portrait Gallery -->
-    <section id="gallery" class="gallery">
-      <div class="section-head">
-        <h2>All 15 screens captured on hardware</h2>
-        <p>Click any screenshot to inspect it in full size.</p>
+    <!-- Full 15-Screen Gallery with Filter -->
+    <section id="gallery" class="section-block">
+      <div class="section-header-row reveal">
+        <div class="section-header">
+          <span class="section-kicker">Full Gallery</span>
+          <h2>15 distinct hardware captures</h2>
+          <p>Tap any screenshot to inspect it in full resolution.</p>
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filter screenshots">
+          <button class="filter-pill is-active" data-filter="all">All (15)</button>
+          <button class="filter-pill" data-filter="linux">Linux &amp; WM</button>
+          <button class="filter-pill" data-filter="themes">Themes &amp; UI</button>
+          <button class="filter-pill" data-filter="dev">Dev &amp; Build</button>
+        </div>
       </div>
 
       <div class="gallery-grid">
-        <figure class="screen-card" data-full="assets/showcase-terminal.png" data-caption="0:term — Ubuntu proot zsh shell with Omarchy Waybar and custom wallpaper">
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-terminal.png" data-caption="0:term — Ubuntu proot zsh shell with Omarchy Waybar and custom wallpaper">
           <img src="assets/showcase-terminal.png" alt="Ubuntu proot terminal" loading="lazy" />
           <figcaption><strong>0:term · Shell</strong><span>Ubuntu proot + zsh + Waybar</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-tiling.png" data-caption="+tile — Tiling window launcher to split Terminal, Files, Editor, Build, and Design">
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-tiling.png" data-caption="+tile — Tiling window launcher to split Terminal, Files, Editor, Build, and Design">
           <img src="assets/showcase-tiling.png" alt="Armacy tiling window system" loading="lazy" />
           <figcaption><strong>+tile · Tiling WM</strong><span>Split and tile workspace panes</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-home.png" data-caption="1:home — Projects, app shortcuts, and live GitHub Trending OWL widget">
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-home.png" data-caption="1:home — Projects, app shortcuts, and live GitHub Trending OWL widget">
           <img src="assets/showcase-home.png" alt="Home workspace with widgets" loading="lazy" />
           <figcaption><strong>1:home · Widgets</strong><span>Projects + GitHub Trending</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-widgets-store.png" data-caption="Widgets Store — Browse and install 545+ OWL widgets and mini-apps">
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-widgets-store.png" data-caption="Widgets Store — Browse and install 545+ OWL widgets and mini-apps">
           <img src="assets/showcase-widgets-store.png" alt="Armacy Widgets Store with 545 widgets" loading="lazy" />
           <figcaption><strong>Widgets Store</strong><span>545+ installable OWL widgets</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-apps.png" data-caption="6:apps — TUI &amp; GUI app launcher (linux commands, ollama, omagit)">
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-apps.png" data-caption="6:apps — TUI &amp; GUI app launcher (linux commands, ollama, omagit)">
           <img src="assets/showcase-apps.png" alt="Armacy apps launcher" loading="lazy" />
           <figcaption><strong>6:apps · Launcher</strong><span>TUI and GUI app shortcuts</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-terminal-store.png" data-caption="Terminal Store — Search and install apt packages like btop++, htop, fastfetch, ranger">
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-terminal-store.png" data-caption="Terminal Store — Search and install apt packages like btop++, htop, fastfetch, ranger">
           <img src="assets/showcase-terminal-store.png" alt="Terminal apt package store" loading="lazy" />
           <figcaption><strong>Terminal Store</strong><span>One-tap apt CLI packages</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-themes.png" data-caption="Omarchy Style — Quick switcher for themes, bundled wallpapers, and settings">
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-themes.png" data-caption="Omarchy Style — Quick switcher for themes, bundled wallpapers, and settings">
           <img src="assets/showcase-themes.png" alt="Omarchy quick theme switcher" loading="lazy" />
           <figcaption><strong>Quick Switcher</strong><span>Instant theme and wallpaper switch</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-themes-page.png" data-caption="Theme Studio — Live terminal preview, wallpaper picker, opacity &amp; blur sliders">
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-themes-page.png" data-caption="Theme Studio — Live terminal preview, wallpaper picker, opacity &amp; blur sliders">
           <img src="assets/showcase-themes-page.png" alt="Theme Studio with live preview and blur" loading="lazy" />
           <figcaption><strong>Theme Studio</strong><span>Live preview, opacity and blur</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-store.png" data-caption="Omarchy Store — Browse and install community Omarchy themes directly from GitHub">
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-store.png" data-caption="Omarchy Store — Browse and install community Omarchy themes directly from GitHub">
           <img src="assets/showcase-store.png" alt="Omarchy Theme Store" loading="lazy" />
           <figcaption><strong>Omarchy Store</strong><span>Community GitHub theme catalog</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-clock.png" data-caption="Waybar Clock — Interactive calendar and Linux notify-send notification center">
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-clock.png" data-caption="Waybar Clock — Interactive calendar and Linux notify-send notification center">
           <img src="assets/showcase-clock.png" alt="Waybar clock and calendar popup" loading="lazy" />
           <figcaption><strong>Clock &amp; Notify</strong><span>Calendar + Linux notify-send</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-files.png" data-caption="2:files — File explorer with quick Linux/Android paths, ZIP backup, and Node/HTTP servers">
+        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-files.png" data-caption="2:files — File explorer with quick Linux/Android paths, ZIP backup, and Node/HTTP servers">
           <img src="assets/showcase-files.png" alt="Armacy file explorer" loading="lazy" />
           <figcaption><strong>2:files · Explorer</strong><span>Quick paths and local servers</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-build.png" data-caption="4:build — Android Gradle Build Studio with live logs, SDK checks, and project actions">
+        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-build.png" data-caption="4:build — Android Gradle Build Studio with live logs, SDK checks, and project actions">
           <img src="assets/showcase-build.png" alt="Android Gradle Build Studio" loading="lazy" />
           <figcaption><strong>4:build · Gradle</strong><span>APK/AAB build and live logs</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-design.png" data-caption="5:design — Android XML layout previewer, component tree, and property inspector">
+        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-design.png" data-caption="5:design — Android XML layout previewer, component tree, and property inspector">
           <img src="assets/showcase-design.png" alt="Design layout studio" loading="lazy" />
           <figcaption><strong>5:design · Layout</strong><span>XML preview and inspector</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-devtools.png" data-caption="8:devtools — System monitor, skills creator, SDK toolchain, and 15 AI coding agents">
+        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-devtools.png" data-caption="8:devtools — System monitor, skills creator, SDK toolchain, and 15 AI coding agents">
           <img src="assets/showcase-devtools.png" alt="DevTools with sysmon and AI agents" loading="lazy" />
           <figcaption><strong>8:devtools · AI</strong><span>Sysmon, SDKs and 15 AI agents</span></figcaption>
         </figure>
-        <figure class="screen-card" data-full="assets/showcase-settings.png" data-caption="Settings — Export/import entire workspace (themes, widgets, apps, zsh, projects) as ZIP">
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-settings.png" data-caption="Settings — Export/import entire workspace (themes, widgets, apps, zsh, projects) as ZIP">
           <img src="assets/showcase-settings.png" alt="Settings and full workspace backup" loading="lazy" />
           <figcaption><strong>Settings · Backup</strong><span>Full workspace ZIP export</span></figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- Credits (2-column + 1 layout, avoiding generic 3-equal-card clichés) -->
-    <section id="credits" class="credits">
-      <div class="section-head">
-        <h2>Credits &amp; Acknowledgments</h2>
-        <p>Armacy builds upon open-source projects whose design and engineering made it possible.</p>
+    <!-- Credits -->
+    <section id="credits" class="section-block is-last">
+      <div class="section-header reveal">
+        <span class="section-kicker">Acknowledgments</span>
+        <h2>Built with gratitude for open-source pioneers.</h2>
       </div>
 
-      <div class="credits-list">
+      <div class="credits-list reveal">
         <a class="credit-row" href="https://omarchy.org" target="_blank" rel="noopener noreferrer">
-          <div class="credit-meta">
+          <div class="credit-left">
             <strong>Omarchy</strong>
-            <span class="mono-tag">omarchy.org</span>
+            <span>omarchy.org</span>
           </div>
-          <p>For the Waybar aesthetic, <code>colors.toml</code> and <code>hyprland.conf</code> theme specification, clock/calendar UX, and community theme ecosystem.</p>
+          <p>For the Waybar aesthetic, <code>colors.toml</code> &amp; <code>hyprland.conf</code> theme specification, clock/calendar UX, and community theme ecosystem.</p>
+          <span class="credit-arrow" aria-hidden="true">↗</span>
         </a>
 
         <a class="credit-row" href="https://github.com/SimonSchubert/omalauncher" target="_blank" rel="noopener noreferrer">
-          <div class="credit-meta">
+          <div class="credit-left">
             <strong>OmaLauncher</strong>
-            <span class="mono-tag">SimonSchubert/omalauncher</span>
+            <span>SimonSchubert/omalauncher</span>
           </div>
           <p>For the OWL widget language and runtime, 545+ widget ecosystem, and tiling desktop philosophy on Android.</p>
+          <span class="credit-arrow" aria-hidden="true">↗</span>
         </a>
 
         <a class="credit-row" href="https://github.com/vxyzview/xyzterm" target="_blank" rel="noopener noreferrer">
-          <div class="credit-meta">
+          <div class="credit-left">
             <strong>xyzterm</strong>
-            <span class="mono-tag">vxyzview/xyzterm</span>
+            <span>vxyzview/xyzterm</span>
           </div>
           <p>For the clean, rock-solid proot Ubuntu terminal foundation and Android sandbox architecture.</p>
+          <span class="credit-arrow" aria-hidden="true">↗</span>
         </a>
       </div>
     </section>
@@ -296,6 +313,6 @@
     <p id="lightbox-caption"></p>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

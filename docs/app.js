@@ -181,7 +181,8 @@ const MODULES = {
   },
 };
 
-const tabs = document.querySelectorAll('.exp-tab');
+// Interactive Workspace Switcher
+const tabs = document.querySelectorAll('.ws-tab');
 const imgEl = document.getElementById('stage-img');
 const badgeEl = document.getElementById('stage-badge');
 const titleEl = document.getElementById('stage-title');
@@ -200,8 +201,13 @@ tabs.forEach((btn) => {
     btn.classList.add('is-active');
     btn.setAttribute('aria-selected', 'true');
 
-    imgEl.src = data.img;
-    imgEl.alt = data.alt;
+    imgEl.style.opacity = '0.35';
+    setTimeout(() => {
+      imgEl.src = data.img;
+      imgEl.alt = data.alt;
+      imgEl.style.opacity = '1';
+    }, 90);
+
     badgeEl.textContent = data.badge;
     titleEl.textContent = data.title;
     descEl.textContent = data.desc;
@@ -209,12 +215,29 @@ tabs.forEach((btn) => {
   });
 });
 
+// Gallery Category Filter
+const filterBtns = document.querySelectorAll('.filter-pill');
+const cards = document.querySelectorAll('.screen-card');
+
+filterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const filter = btn.dataset.filter;
+    filterBtns.forEach((b) => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+
+    cards.forEach((card) => {
+      card.hidden = filter !== 'all' && card.dataset.cat !== filter;
+    });
+  });
+});
+
+// Lightbox
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxCaption = document.getElementById('lightbox-caption');
 const lightboxClose = document.getElementById('lightbox-close');
 
-document.querySelectorAll('.screen-card').forEach((card) => {
+cards.forEach((card) => {
   card.addEventListener('click', () => {
     lightboxImg.src = card.dataset.full;
     lightboxImg.alt = card.querySelector('img').alt;
@@ -235,3 +258,18 @@ lightbox.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
 });
+
+// Scroll Reveal Choreography
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.12 }
+);
+
+document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
