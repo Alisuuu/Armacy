@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div class="tui-backdrop" aria-hidden="true"></div>
@@ -24,7 +24,7 @@
           <span>armacy</span>
         </a>
         <span class="tui-sep">|</span>
-        <span class="tui-meta"><span class="dot-live" aria-hidden="true"></span> proot:arm64</span>
+        <span id="live-clock" class="tui-clock">--:--:--</span>
       </div>
 
       <nav class="tui-nav" aria-label="TUI Panes">
@@ -35,10 +35,13 @@
         <a href="#credits">[4] credits</a>
       </nav>
 
-      <a class="tui-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
-        <span>git:Alisuuu/Armacy</span>
-        <span>↗</span>
-      </a>
+      <div class="tui-bar-right">
+        <button id="cmd-trigger" class="tui-cmd-btn" type="button" aria-label="Open TUI command palette">[ctrl+k] cmd</button>
+        <a class="tui-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
+          <span>git:Alisuuu/Armacy</span>
+          <span>↗</span>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -50,7 +53,7 @@
       <div class="hero">
         <div class="hero-copy">
           <div class="tui-prompt-line">
-            <span class="p-user">root@armacy</span>:<span class="p-dir">~</span>$ <span class="p-cmd">neofetch --waybar --tiling</span><span class="tui-cursor" aria-hidden="true"></span>
+            <span class="p-user">root@armacy</span>:<span class="p-dir">~</span>$ <span id="typed-cmd" class="p-cmd">neofetch --waybar --tiling</span><span class="tui-cursor" aria-hidden="true"></span>
           </div>
 
           <h1>A desktop-class Linux workstation in your pocket.</h1>
@@ -325,6 +328,7 @@
         <span>armacy · utf-8 · gpl-3.0</span>
       </div>
       <div class="footer-keys">
+        <span>[ctrl+k] palette</span>
         <span>[↑/↓] switch module</span>
         <span>[click] zoom screen</span>
         <span>[esc] close</span>
@@ -344,6 +348,18 @@
     <p id="lightbox-caption"></p>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <!-- TUI Command Palette -->
+  <div id="cmd-modal" class="cmd-modal" hidden aria-modal="true" role="dialog" aria-label="TUI Command Palette">
+    <div class="cmd-box">
+      <div class="cmd-head">
+        <span>┌─ command palette · jump to module ─</span>
+        <button id="cmd-close" type="button">[ESC]</button>
+      </div>
+      <input id="cmd-input" type="text" placeholder="> type module name (e.g. tile, widgets, theme, build)..." autocomplete="off" />
+      <div id="cmd-results" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <script src="app.js?v=8"></script>
 </body>
 </html>

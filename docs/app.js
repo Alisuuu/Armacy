@@ -287,7 +287,119 @@ const observer = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.12 }
+  { threshold: 0.08 }
 );
 
 document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+// Live Waybar Clock
+const clockEl = document.getElementById('live-clock');
+function updateClock() {
+  if (!clockEl) return;
+  const now = new Date();
+  clockEl.textContent = now.toTimeString().slice(0, 8) + ' · proot';
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// Live Typing Terminal Prompt
+const typedEl = document.getElementById('typed-cmd');
+const CMDS = [
+  'neofetch --waybar --tiling',
+  'omarchy theme install akane',
+  '+tile --split editor build',
+  'owl widgets --count 545',
+  'gradle assembleDebug --live',
+];
+let cmdIdx = 0;
+let charIdx = CMDS[0].length;
+let deleting = true;
+
+function tickType() {
+  if (!typedEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const current = CMDS[cmdIdx];
+  if (deleting) {
+    charIdx--;
+    typedEl.textContent = current.slice(0, charIdx);
+    if (charIdx <= 0) {
+      deleting = false;
+      cmdIdx = (cmdIdx + 1) % CMDS.length;
+      setTimeout(tickType, 350);
+      return;
+    }
+    setTimeout(tickType, 28);
+  } else {
+    charIdx++;
+    typedEl.textContent = current.slice(0, charIdx);
+    if (charIdx >= current.length) {
+      deleting = true;
+      setTimeout(tickType, 2100);
+      return;
+    }
+    setTimeout(tickType, 52);
+  }
+}
+setTimeout(tickType, 2000);
+
+// TUI Command Palette (Ctrl+K)
+const cmdModal = document.getElementById('cmd-modal');
+const cmdTrigger = document.getElementById('cmd-trigger');
+const cmdClose = document.getElementById('cmd-close');
+const cmdInput = document.getElementById('cmd-input');
+const cmdResults = document.getElementById('cmd-results');
+
+function renderCmdResults(query = '') {
+  if (!cmdResults) return;
+  const q = query.trim().toLowerCase();
+  const entries = Object.entries(MODULES).filter(
+    ([k, v]) => !q || k.toLowerCase().includes(q) || v.title.toLowerCase().includes(q) || v.badge.toLowerCase().includes(q)
+  );
+  cmdResults.innerHTML = entries
+    .map(
+      ([k, v]) =>
+        `<button class="cmd-item" type="button" data-key="${k}"><span>&gt; ${v.title}</span><span>[${v.badge}]</span></button>`
+    )
+    .join('');
+
+  cmdResults.querySelectorAll('.cmd-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      const targetTab = document.querySelector(`.ws-tab[data-key="${item.dataset.key}"]`);
+      if (targetTab) {
+        targetTab.click();
+        document.getElementById('workspace')?.scrollIntoView({ behavior: 'smooth' });
+      }
+      closeCmdModal();
+    });
+  });
+}
+
+function openCmdModal() {
+  if (!cmdModal) return;
+  cmdModal.hidden = false;
+  if (cmdInput) {
+    cmdInput.value = '';
+    renderCmdResults('');
+    cmdInput.focus();
+  }
+}
+
+function closeCmdModal() {
+  if (cmdModal) cmdModal.hidden = true;
+}
+
+cmdTrigger?.addEventListener('click', openCmdModal);
+cmdClose?.addEventListener('click', closeCmdModal);
+cmdModal?.addEventListener('click', (e) => {
+  if (e.target === cmdModal) closeCmdModal();
+});
+cmdInput?.addEventListener('input', (e) => renderCmdResults(e.target.value));
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (cmdModal && !cmdModal.hidden) closeCmdModal();
+    else openCmdModal();
+  } else if (e.key === 'Escape' && cmdModal && !cmdModal.hidden) {
+    closeCmdModal();
+  }
+});
