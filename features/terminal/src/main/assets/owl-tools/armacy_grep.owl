@@ -1,0 +1,81 @@
+app "Code Search" {
+  meta { owl: 15; description: "Fast ripgrep/regex code search across any project folder"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "code search"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <circle cx="114" cy="114" r="48" fill="none" stroke="#9CCFD8" stroke-width="16"/>
+    <path d="M150 150l46 46" stroke="#EB6F92" stroke-width="18" stroke-linecap="round"/>
+  </svg>"""
+
+  state rootDir = "/sdcard/Download/dev"
+  state queryTxt = ""
+  let rootField = rootDir
+  let queryField = queryTxt
+
+  source hits = cmd("cat ~/.cache/armacy-grep.json 2>/dev/null || echo '[]'") every 1s json
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "code search"; style: huge; bold: true }
+    Text { text: "fast project-wide text & regex search"; style: muted }
+
+    Input { placeholder: "search folder"; text: rootField; onChange: rootDir = value; onSubmit: rootDir = value }
+    Row { gap: 8
+      Input { placeholder: "search text or regex..."; text: queryField; onChange: queryTxt = value; onSubmit: queryTxt = value; weight: 1 }
+      Button {
+        text: "search"
+        color: accent
+        onTap: {
+          if trim(queryTxt) != "" {
+            run("""python3 -c '
+import json, os, re
+root = os.path.expanduser(${sh(trim(rootDir))})
+q = ${sh(trim(queryTxt))}
+pat = re.compile(q, re.IGNORECASE)
+res = []
+skip = {".git", "build", ".gradle", "node_modules", ".kotlin"}
+for dp, dns, fns in os.walk(root):
+    dns[:] = [d for d in dns if d not in skip]
+    for fn in fns:
+        if fn.endswith((".png", ".jpg", ".webp", ".apk", ".zip", ".jar", ".so")): continue
+        p = os.path.join(dp, fn)
+        try:
+            with open(p, errors="ignore") as f:
+                for i, ln in enumerate(f, 1):
+                    if pat.search(ln):
+                        res.append({"file": os.path.relpath(p, root), "abs": p, "line": i, "text": ln.strip()[:120]})
+                        if len(res) >= 50: break
+        except Exception:
+            pass
+    if len(res) >= 50: break
+os.makedirs(os.path.expanduser("~/.cache"), exist_ok=True)
+with open(os.path.expanduser("~/.cache/armacy-grep.json"), "w") as f:
+    json.dump(res, f)
+'""")
+          }
+        }
+      }
+    }
+
+    Text { text: "matches (${len(hits ?? [])})"; style: title }
+    Column { gap: 8
+      for h in hits ?? [] key "${h.abs}:${h.line}" {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 12
+          Column { gap: 6
+            Row { gap: 8; align: center
+              Text { text: "${h.file}:${h.line}"; color: accent; style: small; weight: 1 }
+              Button { text: "copy"; onTap: copy("${h.abs}:${h.line}") }
+            }
+            Text { text: h.text; style: small }
+          }
+        }
+      }
+    }
+  }
+}

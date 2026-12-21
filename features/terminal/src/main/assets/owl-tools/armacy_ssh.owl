@@ -1,0 +1,58 @@
+app "SSH & Tunnels" {
+  meta { owl: 15; description: "Generate SSH keys, copy public key, connect to SSH hosts, and launch localtunnel/port forwards"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "ssh & tunnels"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <rect x="44" y="64" width="168" height="128" rx="18" fill="none" stroke="#9CCFD8" stroke-width="14"/>
+    <path d="M74 108l28 20-28 20M116 148h48" fill="none" stroke="#A6E3A1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>"""
+
+  state sshTarget = "user@192.168.1.10"
+  state tunnelPort = "3000"
+  let sshField = sshTarget
+  let portField = tunnelPort
+
+  source pubKey = cmd("cat ~/.ssh/id_ed25519.pub 2>/dev/null || cat ~/.ssh/id_rsa.pub 2>/dev/null || echo missing") every 6s
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "ssh & tunnels"; style: huge; bold: true }
+    Text { text: "keys, remote shells & public localhost tunnels"; style: muted }
+
+    Box {
+      radius: 12 * corners
+      background: surface
+      padding: 14
+      Column { gap: 10
+        Text { text: "ssh public key"; style: title }
+        if pubKey == "missing" {
+          Column { gap: 8
+            Text { text: "No SSH key found in ~/.ssh"; color: orange; style: small }
+            Button { text: "generate ed25519 key"; color: accent; onTap: run("mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519") }
+          }
+        } else {
+          Column { gap: 8
+            Text { text: pubKey ?? ""; style: small }
+            Button { text: "copy public key"; color: accent; onTap: copy(pubKey ?? "") }
+          }
+        }
+      }
+    }
+
+    Text { text: "connect ssh"; style: title }
+    Row { gap: 8
+      Input { placeholder: "user@host"; text: sshField; onChange: sshTarget = value; onSubmit: sshTarget = value; weight: 1 }
+      Button { text: "connect"; color: accent; onTap: { if trim(sshTarget) != "" { terminal("ssh ${sh(trim(sshTarget))}", trim(sshTarget)) } } }
+    }
+
+    Text { text: "expose localhost port"; style: title }
+    Row { gap: 8
+      Input { placeholder: "3000"; text: portField; onChange: tunnelPort = value; onSubmit: tunnelPort = value; weight: 1 }
+      Button { text: "localtunnel"; onTap: terminal("npx localtunnel --port ${sh(trim(tunnelPort))}", "lt:${trim(tunnelPort)}") }
+      Button { text: "serveo"; onTap: terminal("ssh -o StrictHostKeyChecking=no -R 80:localhost:${sh(trim(tunnelPort))} serveo.net", "serveo:${trim(tunnelPort)}") }
+    }
+  }
+}

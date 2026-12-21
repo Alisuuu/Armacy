@@ -1,0 +1,201 @@
+app "Git Studio" {
+  meta { owl: 15; description: "Full Git IDE client: status, diff, stage, commit, branch switch, pull, push, log, and clone"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "git studio"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <circle cx="84" cy="76" r="18" fill="#EB6F92"/>
+    <circle cx="84" cy="180" r="18" fill="#A6E3A1"/>
+    <circle cx="172" cy="128" r="18" fill="#9CCFD8"/>
+    <path d="M84 94v68M84 94c0 34 88 12 88 34" fill="none" stroke="#E8EAED" stroke-width="12" stroke-linecap="round"/>
+  </svg>"""
+
+  state repoPath = "/sdcard/Download/dev/azterm/projeto"
+  state commitMsg = ""
+  state branchName = ""
+  state cloneUrl = ""
+  state tab = "status"
+  let repoField = repoPath
+  let commitField = commitMsg
+  let branchField = branchName
+  let cloneField = cloneUrl
+
+  source repos = cmd("""python3 -c '
+import json, os
+found = []
+base = "/sdcard/Download/dev"
+if os.path.isdir(base):
+    for d in sorted(os.listdir(base)):
+        p = os.path.join(base, d)
+        if os.path.isdir(os.path.join(p, ".git")):
+            found.append(p)
+        elif os.path.isdir(p):
+            for sub in sorted(os.listdir(p)):
+                sp = os.path.join(p, sub)
+                if os.path.isdir(os.path.join(sp, ".git")):
+                    found.append(sp)
+print(json.dumps(found[:20]))
+'""") every 10s json
+
+  source gitInfo = cmd("""python3 -c '
+import json, subprocess, os
+p = os.path.expanduser(${sh(trim(repoPath))})
+if not os.path.isdir(os.path.join(p, ".git")):
+    print(json.dumps({"ok": False, "err": "Not a git repository"}))
+    raise SystemExit(0)
+def run_g(args):
+    return subprocess.check_output(["git", "-C", p] + args, text=True, stderr=subprocess.STDOUT, timeout=5).strip()
+try:
+    br = run_g(["rev-parse", "--abbrev-ref", "HEAD"])
+except Exception:
+    br = "HEAD"
+try:
+    st = run_g(["status", "--short"]).splitlines()
+except Exception:
+    st = []
+try:
+    lg = run_g(["log", "-n", "12", "--oneline"]).splitlines()
+except Exception:
+    lg = []
+try:
+    brs = [b.strip().lstrip("* ") for b in run_g(["branch"]).splitlines() if b.strip()]
+except Exception:
+    brs = []
+print(json.dumps({"ok": True, "branch": br, "status": st[:40], "log": lg, "branches": brs}))
+'""") every 3s json
+
+  source gitOut = cmd("cat ~/.cache/armacy-git-out.txt 2>/dev/null || echo ''") every 1s
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "git studio"; style: huge; bold: true }
+    Text { text: (gitInfo ?? {}).ok ? "branch: ${(gitInfo ?? {}).branch ?? '?'}" : "select a repository"; color: (gitInfo ?? {}).ok ? accent : red; style: small }
+
+    Input { placeholder: "git repository path"; text: repoField; onChange: repoPath = value; onSubmit: repoPath = value }
+
+    if len(repos ?? []) > 0 {
+      Row { gap: 6
+        for r in repos ?? [] key r {
+          Button { text: split(r, "/")[-1]; onTap: repoPath = r }
+        }
+      }
+    }
+
+    Row { gap: 6
+      for t in ["status", "log", "branches", "clone"] key t {
+        Button { text: t; color: tab == t ? accent : muted; onTap: tab = t }
+      }
+    }
+
+    if tab == "status" {
+      Row { gap: 6
+        Button { text: "stage all"; onTap: run("git -C ${sh(trim(repoPath))} add -A > ~/.cache/armacy-git-out.txt 2>&1 && echo 'Staged all changes' >> ~/.cache/armacy-git-out.txt") }
+        Button { text: "pull"; onTap: run("git -C ${sh(trim(repoPath))} pull > ~/.cache/armacy-git-out.txt 2>&1") }
+        Button { text: "push"; color: accent; onTap: run("git -C ${sh(trim(repoPath))} push > ~/.cache/armacy-git-out.txt 2>&1") }
+        Button { text: "diff"; onTap: run("git -C ${sh(trim(repoPath))} diff --stat > ~/.cache/armacy-git-out.txt 2>&1") }
+      }
+
+      Row { gap: 8
+        Input { placeholder: "commit message..."; text: commitField; onChange: commitMsg = value; onSubmit: commitMsg = value; weight: 1 }
+        Button {
+          text: "commit"
+          color: accent
+          onTap: {
+            if trim(commitMsg) != "" {
+              run("git -C ${sh(trim(repoPath))} commit -m ${sh(trim(commitMsg))} > ~/.cache/armacy-git-out.txt 2>&1")
+              commitMsg = ""
+            }
+          }
+        }
+      }
+
+      Text { text: "changes (${len((gitInfo ?? {}).status ?? [])})"; style: title }
+      Column { gap: 6
+        for line in (gitInfo ?? {}).status ?? [] key line {
+          Box {
+            radius: 8 * corners
+            background: surface
+            padding: 10
+            Text { text: line; style: small }
+          }
+        }
+        if len((gitInfo ?? {}).status ?? []) == 0 {
+          Text { text: "working tree clean"; color: muted; style: small }
+        }
+      }
+    }
+
+    if tab == "log" {
+      Text { text: "recent commits"; style: title }
+      Column { gap: 6
+        for c in (gitInfo ?? {}).log ?? [] key c {
+          Box {
+            radius: 8 * corners
+            background: surface
+            padding: 10
+            Row { gap: 8; align: center
+              Text { text: c; style: small; weight: 1 }
+              Button { text: "show"; onTap: run("git -C ${sh(trim(repoPath))} show --stat ${sh(split(c, ' ')[0])} > ~/.cache/armacy-git-out.txt 2>&1") }
+            }
+          }
+        }
+      }
+    }
+
+    if tab == "branches" {
+      Row { gap: 8
+        Input { placeholder: "new branch name"; text: branchField; onChange: branchName = value; onSubmit: branchName = value; weight: 1 }
+        Button {
+          text: "checkout -b"
+          color: accent
+          onTap: {
+            if trim(branchName) != "" {
+              run("git -C ${sh(trim(repoPath))} checkout -b ${sh(trim(branchName))} > ~/.cache/armacy-git-out.txt 2>&1")
+              branchName = ""
+            }
+          }
+        }
+      }
+      Column { gap: 6
+        for b in (gitInfo ?? {}).branches ?? [] key b {
+          Box {
+            radius: 8 * corners
+            background: surface
+            padding: 10
+            Row { gap: 8; align: center
+              Text { text: b; bold: b == (gitInfo ?? {}).branch; color: b == (gitInfo ?? {}).branch ? accent : text; weight: 1 }
+              if b != (gitInfo ?? {}).branch {
+                Button { text: "switch"; onTap: run("git -C ${sh(trim(repoPath))} checkout ${sh(b)} > ~/.cache/armacy-git-out.txt 2>&1") }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if tab == "clone" {
+      Input { placeholder: "https://github.com/user/repo.git"; text: cloneField; onChange: cloneUrl = value; onSubmit: cloneUrl = value }
+      Button {
+        text: "clone into /sdcard/Download/dev"
+        color: accent
+        onTap: {
+          if trim(cloneUrl) != "" {
+            terminal("mkdir -p /sdcard/Download/dev && cd /sdcard/Download/dev && git clone ${sh(trim(cloneUrl))}", "git clone")
+          }
+        }
+      }
+    }
+
+    if trim(gitOut ?? "") != "" {
+      Text { text: "git output"; style: title }
+      Box {
+        radius: 10 * corners
+        background: surface
+        padding: 12
+        Text { text: gitOut ?? ""; style: small }
+      }
+    }
+  }
+}
