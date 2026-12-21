@@ -1,5 +1,5 @@
 app "Ollama Studio (Armacy)" {
-  meta { owl: 15; description: "Armacy port of Ollama: 1-tap Ubuntu arm64 install, server control, inline AI chat, model pull & GGUF import"; version: "2.0"; license: "MIT"; category: "dev" }
+  meta { owl: 15; description: "Armacy port of Ollama: Ubuntu proot arm64 install, server control, inline AI chat, model pull & GGUF import"; version: "2.1"; license: "MIT"; category: "dev" }
   title: "ollama studio"
   icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
     <rect width="256" height="256" rx="56" fill="#1A1B26"/>
@@ -20,10 +20,9 @@ app "Ollama Studio (Armacy)" {
   state tab = "models"
   let pullField = pullName
   let promptField = promptTxt
-  let firstModel = len(models ?? []) > 0 ? models[0].name : ""
 
-  source ollamaBin = cmd("command -v ollama >/dev/null 2>&1 && ollama --version 2>/dev/null | head -n1 || echo missing") every 8s
-  source server = cmd("curl -fsS --max-time 2 http://127.0.0.1:11434/api/version 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get(\"version\",\"running\"))' 2>/dev/null || echo stopped") every 4s
+  source ollamaBin = cmd("command -v ollama >/dev/null 2>&1 && echo found || echo missing") every 8s
+  source server = cmd("curl -fsS --max-time 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1 && echo running || echo stopped") every 4s
   source loaded = cmd("ollama ps 2>/dev/null | tail -n +2 | awk '{print $1}' | sort -u | python3 -c 'import sys,json; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))'") every 5s json
   source models = cmd("""python3 -c '
 import json, subprocess
@@ -61,7 +60,7 @@ except Exception:
       Column { gap: 10
         Row { gap: 8; align: center
           Text { text: "server"; style: title; weight: 1 }
-          Text { text: server == "stopped" ? "stopped" : "v${server}"; color: server == "stopped" ? red : accent; bold: true }
+          Text { text: server == "running" ? "running" : "stopped"; color: server == "running" ? accent : red; bold: true }
         }
         if ollamaBin == "missing" {
           Column { gap: 8
@@ -70,7 +69,7 @@ except Exception:
               Button {
                 text: "install ollama (arm64)"
                 color: accent
-                onTap: terminal("curl -fsSL https://ollama.com/install.sh | sh || (mkdir -p /tmp/ol && curl -L https://ollama.com/download/ollama-linux-arm64.tgz | tar -xz -C /usr/local)", "install ollama")
+                onTap: terminal("mkdir -p /usr/local && curl -fL https://ollama.com/download/ollama-linux-arm64.tgz -o /tmp/ollama.tgz && tar -xzf /tmp/ollama.tgz -C /usr/local && rm -f /tmp/ollama.tgz && ollama --version", "install ollama")
               }
               Button { text: "guide"; onTap: url("https://ollama.com/download/linux") }
             }
@@ -82,7 +81,7 @@ except Exception:
               color: accent
               onTap: run("OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=${int(ctxSize)} nohup setsid ollama serve >/tmp/ollama-server.log 2>&1 </dev/null &")
             }
-            Button { text: "view log"; onTap: terminal("tail -f /tmp/ollama-server.log", "ollama log") }
+            Button { text: "view log"; onTap: terminal("tail -n 60 -f /tmp/ollama-server.log", "ollama log") }
           }
         } else {
           Row { gap: 8
@@ -136,25 +135,22 @@ except Exception:
     }
 
     if tab == "chat" {
-      Text { text: "inline prompt (${activeModel != '' ? activeModel : (firstModel != '' ? firstModel : 'none')})"; style: title }
+      Text { text: "inline prompt (model: ${activeModel != '' ? activeModel : 'tap use in chat'})"; style: title }
       Input { placeholder: "Ask anything or paste code..."; text: promptField; onChange: promptTxt = value; onSubmit: promptTxt = value }
       Row { gap: 8
         Button {
           text: "send"
           color: accent
           onTap: {
-            mdl = activeModel != "" ? activeModel : firstModel
-            if mdl != "" && trim(promptTxt) != "" {
-              run("""python3 -c '
+            if activeModel != "" && trim(promptTxt) != "" {
+              run("""OLLAMA_M=${sh(activeModel)} OLLAMA_P=${sh(promptTxt)} python3 -c '
 import json, urllib.request, os
 req = urllib.request.Request(
     "http://127.0.0.1:11434/api/generate",
-    data=json.dumps({"model": ${sh(mdl)}, "prompt": ${sh(promptTxt)}, "stream": False}).encode(),
+    data=json.dumps({"model": os.environ["OLLAMA_M"], "prompt": os.environ["OLLAMA_P"], "stream": False}).encode(),
     headers={"Content-Type": "application/json"},
 )
 os.makedirs(os.path.expanduser("~/.cache"), exist_ok=True)
-with open(os.path.expanduser("~/.cache/armacy-ollama-chat.txt"), "w") as f:
-    f.write("Generating...\n")
 try:
     with urllib.request.urlopen(req, timeout=120) as r:
         data = json.loads(r.read().decode())
