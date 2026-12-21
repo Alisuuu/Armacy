@@ -852,11 +852,16 @@ internal fun FileExplorerItemRow(
     val context = LocalContext.current
     // Checagem de projeto Android em Dispatchers.IO para nunca travar a UI em pastas FUSE (/sdcard).
     var isAndroidDir by remember(file.absolutePath) { mutableStateOf(false) }
+    var isLoveDir by remember(file.absolutePath) { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(file.absolutePath) {
-        isAndroidDir =
+        val (androidProj, loveProj) =
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                file.isDirectory && ProjectsManager.isAndroidProject(file)
+                val a = file.isDirectory && ProjectsManager.isAndroidProject(file)
+                val l = file.isDirectory && File(file, "main.lua").isFile
+                a to l
             }
+        isAndroidDir = androidProj
+        isLoveDir = loveProj
     }
 
     Surface(
@@ -1010,6 +1015,40 @@ internal fun FileExplorerItemRow(
                 )
             }
 
+            val loveTarget =
+                remember(file.absolutePath, isLoveDir) {
+                    when {
+                        isLoveDir -> file.absolutePath
+                        !file.isDirectory && file.extension.equals("love", ignoreCase = true) -> file.absolutePath
+                        !file.isDirectory && file.name.equals("main.lua", ignoreCase = true) -> file.parent ?: file.absolutePath
+                        else -> null
+                    }
+                }
+            if (loveTarget != null) {
+                Surface(
+                    onClick = {
+                        val cmd =
+                            "if command -v love >/dev/null 2>&1; then " +
+                                "DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 & " +
+                                "else apt update && apt install -y love && DISPLAY=:1 love \"$loveTarget\"; fi"
+                        WorkspaceState.currentMode = WorkspaceMode.GUI
+                        onRunScript("LÖVE2D: ${file.name}", cmd, file.parent ?: file.absolutePath)
+                    },
+                    shape = OmarchyTokens.TagShape,
+                    color = OmarchyTokens.PanelBg,
+                    border = BorderStroke(1.dp, OmarchyTokens.Mauve.copy(alpha = 0.65f)),
+                    modifier = Modifier.padding(end = 4.dp),
+                ) {
+                    Text(
+                        text = "▶ LÖVE",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = OmarchyTokens.Mauve,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                    )
+                }
+            }
             val universalRunner =
                 remember(file.absolutePath) {
                     if (file.isDirectory) null else universalRunCommand(file)
@@ -1082,6 +1121,28 @@ internal fun FileExplorerItemRow(
                                 onClick = {
                                     showMenu = false
                                     onOpenNewTerminal.invoke(file)
+                                },
+                            )
+                        }
+
+                        if (isLoveDir) {
+                            DropdownMenuItem(
+                                text = { Text("▶ LÖVE2D (love .)") },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(drawables.bolt),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    val cmd =
+                                        "if command -v love >/dev/null 2>&1; then " +
+                                            "DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 & " +
+                                            "else apt update && apt install -y love && DISPLAY=:1 love \"${file.absolutePath}\"; fi"
+                                    WorkspaceState.currentMode = WorkspaceMode.GUI
+                                    onRunScript("LÖVE2D: ${file.name}", cmd, file.absolutePath)
                                 },
                             )
                         }

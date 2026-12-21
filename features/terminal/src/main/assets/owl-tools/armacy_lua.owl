@@ -132,5 +132,18 @@ with open(os.path.join(d, n), "w") as f:
         }
       }
     }
+
+    Text { text: "love2d game runner"; style: title }
+    Row { gap: 8
+      Button {
+        text: "install love2d"
+        onTap: terminal("apt update && apt install -y love", "install love")
+      }
+      Button {
+        text: "run love2d (DISPLAY=:1)"
+        color: accent
+        onTap: terminal("DISPLAY=:1 love /sdcard/Download/dev", "love2d")
+      }
+    }
   }
 }

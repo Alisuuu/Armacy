@@ -560,7 +560,9 @@ fun FileExplorerWorkspacePanel(
                         onShowDetails = { targetFile -> fileDetails = targetFile },
                         onRunScript = { title, cmd, targetDir ->
                             onRunInTerminal("cd \"$targetDir\" && $cmd\n")
-                            WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+                            if (!cmd.contains("DISPLAY=:1")) {
+                                WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+                            }
                         },
                         onZipItem = { targetFile ->
                             scope.launch {
