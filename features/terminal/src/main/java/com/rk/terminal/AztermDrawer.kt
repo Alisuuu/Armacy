@@ -1028,11 +1028,13 @@ internal fun FileExplorerItemRow(
                 Surface(
                     onClick = {
                         val cmd =
-                            "if command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1; then " +
-                                "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                            "mkdir -p /tmp/xdg; chmod 700 /tmp/xdg; " +
+                                "export XDG_RUNTIME_DIR=/tmp/xdg SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3; " +
+                                "if command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1); then " +
+                                "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
                                 "sleep 1; DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null & " +
-                                "else apt update && apt install -y love tigervnc-standalone-server && " +
-                                "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                "else apt update && apt install -y love tigervnc-standalone-server libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
+                                "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
                                 "sleep 1; DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null & fi"
                         WorkspaceState.activeOwlAppFile = null
                         WorkspaceState.showX11Display = true
@@ -1143,11 +1145,13 @@ internal fun FileExplorerItemRow(
                                 onClick = {
                                     showMenu = false
                                     val cmd =
-                                        "if command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1; then " +
-                                            "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                        "mkdir -p /tmp/xdg; chmod 700 /tmp/xdg; " +
+                                            "export XDG_RUNTIME_DIR=/tmp/xdg SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3; " +
+                                            "if command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1); then " +
+                                            "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
                                             "sleep 1; DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null & " +
-                                            "else apt update && apt install -y love tigervnc-standalone-server && " +
-                                            "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                            "else apt update && apt install -y love tigervnc-standalone-server libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
+                                            "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
                                             "sleep 1; DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null & fi"
                                     WorkspaceState.activeOwlAppFile = null
                                     WorkspaceState.showX11Display = true
