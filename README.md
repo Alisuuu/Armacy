@@ -51,7 +51,7 @@ Ubuntu proot · Omarchy Themes & Waybar · Gradle Build Studio · Design Preview
 Armacy stands on the shoulders of awesome open-source projects. Special thanks to:
 
 - **[Omarchy](https://omarchy.org)** ([basecamp/omarchy](https://github.com/basecamp/omarchy)) — For the iconic Waybar aesthetic, `colors.toml` theme specification, clock/calendar UX, and community theme ecosystem.
-- **[OmaLauncher](https://github.com/Alisuuu/alauncher)** — For the widget runtime, desktop spirit, and launcher architecture inspiration.
+- **[OmaLauncher](https://github.com/SimonSchubert/omalauncher)** — For the widget runtime, desktop spirit, and launcher architecture inspiration.
 - **[xyzterm](https://github.com/vxyzview/xyzterm)** — For the rock-solid proot Ubuntu terminal foundation and Android sandbox architecture.
 
 ---
