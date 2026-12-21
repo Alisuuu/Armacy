@@ -627,8 +627,20 @@ main {
 }
 
 @media (max-width: 560px) {
+  main {
+    padding: 1rem 0.85rem 3rem;
+    gap: 1.35rem;
+  }
+  .hero-window,
+  .panel-section {
+    padding: 1.15rem;
+  }
   .hero-stats-grid {
     grid-template-columns: 1fr;
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
   }
   .waybar-clock {
     display: none;
