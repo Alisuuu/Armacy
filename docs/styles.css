@@ -1026,6 +1026,19 @@ main {
     display: none;
   }
 
+  .hero-stage {
+    min-height: 360px;
+  }
+
+  .stage-device.is-center {
+    width: 195px;
+  }
+
+  .stage-device.is-left,
+  .stage-device.is-right {
+    width: 155px;
+  }
+
   .gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.7rem;

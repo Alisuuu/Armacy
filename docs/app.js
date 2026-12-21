@@ -292,6 +292,28 @@ const observer = new IntersectionObserver(
 
 document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 
+// Topbar Scroll-Spy
+const navLinks = document.querySelectorAll('.tui-nav a');
+const spySections = ['top', 'bento', 'workspace', 'gallery', 'credits']
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
+
+const spyObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach((a) => {
+          a.classList.toggle('is-active', a.getAttribute('href') === `#${id}`);
+        });
+      }
+    });
+  },
+  { rootMargin: '-35% 0px -55% 0px' }
+);
+
+spySections.forEach((sec) => spyObserver.observe(sec));
+
 // Live Waybar Clock
 const clockEl = document.getElementById('live-clock');
 function updateClock() {

@@ -12,3 +12,6 @@ build_full.log
 .DS_Store
 *.keystore
 *.jks
+changes.txt
+DESIGN.md
+
