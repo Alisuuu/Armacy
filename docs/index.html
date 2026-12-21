@@ -3,88 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Armacy — Pocket Linux Workstation for Android</title>
-  <meta name="description" content="Ubuntu proot, Omarchy tiling &amp; Waybar, 545+ OWL widgets, TUI/GUI apps, Theme Store with blur, Gradle APK studio, and 15 AI dev agents." />
+  <title>Armacy — TUI Pocket Linux Workstation for Android</title>
+  <meta name="description" content="Ubuntu proot, Omarchy Waybar &amp; tiling, 545+ OWL widgets, TUI/GUI apps, Theme Store with blur, Gradle APK studio, and 15 AI dev agents." />
   <link rel="icon" type="image/png" href="assets/armacy-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
-  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="tui-backdrop" aria-hidden="true"></div>
 
-  <!-- Floating Studio Header -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top" aria-label="Armacy home">
-        <img src="assets/armacy-icon.png" alt="Armacy icon" width="30" height="30" />
-        <span>Armacy</span>
-      </a>
+  <!-- Tmux / Waybar TUI Header -->
+  <header class="tui-bar">
+    <div class="tui-bar-inner">
+      <div class="tui-bar-left">
+        <span class="tui-mode">NORMAL</span>
+        <a class="brand" href="#top" aria-label="Armacy home">
+          <img src="assets/armacy-icon.png" alt="Armacy icon" width="22" height="22" />
+          <span>armacy</span>
+        </a>
+        <span class="tui-sep">|</span>
+        <span class="tui-meta"><span class="dot-live" aria-hidden="true"></span> proot:arm64</span>
+      </div>
 
-      <nav class="topbar-nav" aria-label="Primary navigation">
-        <a href="#bento">Capabilities</a>
-        <a href="#workspace">Workspace</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#credits">Credits</a>
+      <nav class="tui-nav" aria-label="TUI Panes">
+        <a class="is-active" href="#top">[0] hero</a>
+        <a href="#bento">[1] system</a>
+        <a href="#workspace">[2] tour</a>
+        <a href="#gallery">[3] screens</a>
+        <a href="#credits">[4] credits</a>
       </nav>
 
-      <a class="topbar-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
-        <span>GitHub</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      <a class="tui-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
+        <span>git:Alisuuu/Armacy</span>
+        <span>↗</span>
       </a>
     </div>
   </header>
 
   <main id="top">
-    <!-- Cinematic Layered Hero -->
-    <section class="hero">
-      <div class="hero-copy reveal">
-        <div class="hero-pill">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>ubuntu@armacy:~$ proot · arm64 · gpl-3.0</span>
-          <span class="tui-cursor" aria-hidden="true"></span>
-        </div>
-        <h1>A desktop-class Linux workstation in your pocket.</h1>
-        <p class="hero-sub">
-          Full Ubuntu arm64 shell, Hyprland-style window tiling, 545+ OWL widgets, TUI &amp; X11 apps, Omarchy Theme Store with blur, and an on-device Android Gradle studio.
-        </p>
-        <div class="hero-actions">
-          <a class="cta-primary" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
-            &gt; git clone Armacy
-          </a>
-          <a class="cta-secondary" href="#workspace">
-            [15 screens]
-          </a>
-        </div>
-      </div>
+    <!-- Pane 0: Hero -->
+    <section class="tui-pane hero-pane reveal">
+      <div class="pane-title">┌─ [0] armacy · ubuntu proot workstation ─</div>
 
-      <!-- 3-Device Staged Composition (Portrait Only) -->
-      <div class="hero-stage reveal" aria-label="Armacy interface preview">
-        <figure class="stage-device is-left">
-          <img src="assets/showcase-themes-page.png" alt="Armacy Theme Studio with wallpaper and blur controls" />
-        </figure>
-        <figure class="stage-device is-center">
-          <img src="assets/showcase-terminal.png" alt="Armacy Ubuntu proot terminal with Omarchy Waybar" />
-        </figure>
-        <figure class="stage-device is-right">
-          <img src="assets/showcase-tiling.png" alt="Armacy window tiling launcher" />
-        </figure>
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="tui-prompt-line">
+            <span class="p-user">root@armacy</span>:<span class="p-dir">~</span>$ <span class="p-cmd">neofetch --waybar --tiling</span><span class="tui-cursor" aria-hidden="true"></span>
+          </div>
+
+          <h1>A desktop-class Linux workstation in your pocket.</h1>
+          <p class="hero-sub">
+            Full Ubuntu arm64 shell, Hyprland-style window tiling, 545+ OWL widgets, TUI &amp; X11 apps, Omarchy Theme Store with blur, and an on-device Android Gradle studio.
+          </p>
+
+          <div class="tui-spec-table" role="list">
+            <div class="spec-row" role="listitem"><span class="spec-k">OS</span><span class="spec-v">Ubuntu 24.04 proot (no root)</span></div>
+            <div class="spec-row" role="listitem"><span class="spec-k">WM</span><span class="spec-v">+tile · Waybar · Landscape Desktop</span></div>
+            <div class="spec-row" role="listitem"><span class="spec-k">UI</span><span class="spec-v">Omarchy colors.toml + opacity + blur</span></div>
+            <div class="spec-row" role="listitem"><span class="spec-k">DEV</span><span class="spec-v">Gradle APK/AAB · XML Design · 15 AI Agents</span></div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="cta-primary" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
+              &gt; git clone Armacy
+            </a>
+            <a class="cta-secondary" href="#workspace">
+              [2] inspect 15 screens
+            </a>
+          </div>
+        </div>
+
+        <!-- 3-Device Staged Composition (Portrait Only) -->
+        <div class="hero-stage" aria-label="Armacy interface preview">
+          <figure class="stage-device is-left">
+            <div class="dev-bar"><span>themes</span><span>[blur]</span></div>
+            <img src="assets/showcase-themes-page.png" alt="Armacy Theme Studio with wallpaper and blur controls" />
+          </figure>
+          <figure class="stage-device is-center">
+            <div class="dev-bar"><span>● 0:term</span><span>[zsh]</span></div>
+            <img src="assets/showcase-terminal.png" alt="Armacy Ubuntu proot terminal with Omarchy Waybar" />
+          </figure>
+          <figure class="stage-device is-right">
+            <div class="dev-bar"><span>+tile</span><span>[wm]</span></div>
+            <img src="assets/showcase-tiling.png" alt="Armacy window tiling launcher" />
+          </figure>
+        </div>
       </div>
     </section>
 
-    <!-- Editorial Bento Showcase -->
-    <section id="bento" class="section-block">
-      <div class="section-header reveal">
-        <span class="section-kicker">┌─ architecture</span>
+    <!-- Pane 1: Bento Architecture -->
+    <section id="bento" class="tui-pane reveal">
+      <div class="pane-title">┌─ [1] system architecture ─</div>
+
+      <div class="section-header">
         <h2>Built as a complete environment, not just a shell.</h2>
-        <p>Every tool—from window tiling and theming to Android APK compilation—lives inside one cohesive Waybar-driven interface.</p>
+        <p>Every tool—from window tiling and theming to Android APK compilation—lives inside one cohesive Waybar-driven TUI.</p>
       </div>
 
       <div class="bento-grid">
-        <article class="bento-card is-wide reveal">
+        <article class="bento-card is-wide">
           <div class="bento-copy">
-            <span class="bento-tag">Window Manager</span>
+            <span class="bento-tag">[wm: +tile]</span>
             <h3>Tile and split any workspace pane</h3>
             <p>Tap <code>+tile</code> in the Waybar to launch Terminal, Files, Editor, Build, or Design side-by-side with live split ratios and full hardware keyboard &amp; mouse support.</p>
           </div>
@@ -93,10 +114,10 @@
           </div>
         </article>
 
-        <article class="bento-card reveal">
+        <article class="bento-card">
           <div class="bento-copy">
-            <span class="bento-tag">Widgets &amp; Apps</span>
-            <h3>545+ OWL widgets &amp; apt store</h3>
+            <span class="bento-tag">[545+ widgets]</span>
+            <h3>OWL widgets &amp; apt store</h3>
             <p>Pin live widgets to Home, browse 545+ community widgets, or install <code>btop++</code>, <code>fastfetch</code>, and GUI apps in one tap.</p>
           </div>
           <div class="bento-media">
@@ -104,10 +125,10 @@
           </div>
         </article>
 
-        <article class="bento-card reveal">
+        <article class="bento-card">
           <div class="bento-copy">
-            <span class="bento-tag">Omarchy Themes</span>
-            <h3>Store, wallpapers, opacity &amp; blur</h3>
+            <span class="bento-tag">[omarchy]</span>
+            <h3>Store, wallpapers &amp; blur</h3>
             <p>Install any Omarchy theme from GitHub. Parses <code>colors.toml</code>, terminal configs, rounding tokens, and bundled wallpapers.</p>
           </div>
           <div class="bento-media">
@@ -115,9 +136,9 @@
           </div>
         </article>
 
-        <article class="bento-card is-wide reveal">
+        <article class="bento-card is-wide">
           <div class="bento-copy">
-            <span class="bento-tag">On-Device IDE</span>
+            <span class="bento-tag">[ide: gradle + 15 ai]</span>
             <h3>Gradle APK Studio, XML Design &amp; 15 AI Agents</h3>
             <p>Scaffold Android apps, stream live Gradle build logs, inspect XML layouts visually, and run 15 integrated coding agents with real-time system telemetry.</p>
           </div>
@@ -128,31 +149,32 @@
       </div>
     </section>
 
-    <!-- Interactive Workspace Switcher -->
-    <section id="workspace" class="section-block">
-      <div class="section-header reveal">
-        <span class="section-kicker">┌─ interactive tour · [↑/↓]</span>
-        <h2>Inspect every screen of the workstation.</h2>
-        <p>Select a module below to preview the exact hardware capture and its capabilities.</p>
+    <!-- Pane 2: Interactive Workspace Switcher -->
+    <section id="workspace" class="tui-pane reveal">
+      <div class="pane-title">┌─ [2] interactive tour · [↑/↓ or j/k] ─</div>
+
+      <div class="section-header">
+        <h2>Inspect every module of the workstation.</h2>
+        <p>Select a module with mouse or <code>↑/↓</code> / <code>j/k</code> keys to inspect its hardware capture and capabilities.</p>
       </div>
 
-      <div class="workspace-shell reveal">
+      <div class="workspace-shell">
         <div class="workspace-list" role="tablist" aria-label="Armacy modules">
-          <button class="ws-tab is-active" role="tab" aria-selected="true" data-key="terminal">0:term · Ubuntu Shell</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="tiling">+tile · Window Tiling</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="home">1:home · Projects &amp; Widgets</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="widgetsStore">Widgets Store (545+)</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="apps">6:apps · TUI &amp; GUI Apps</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="terminalStore">Terminal Store (apt)</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="themesPage">Theme Studio &amp; Blur</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="omarchyStore">Omarchy Theme Store</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="themesQuick">Omarchy Quick Switcher</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="clock">Waybar Clock &amp; Notify</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="files">2:files · Explorer &amp; Servers</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="build">4:build · Gradle Studio</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="design">5:design · Layout Studio</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="devtools">8:devtools · 15 AI Agents</button>
-          <button class="ws-tab" role="tab" aria-selected="false" data-key="settings">Settings &amp; ZIP Backup</button>
+          <button class="ws-tab is-active" role="tab" aria-selected="true" data-key="terminal"><span>0:term · Ubuntu Shell</span><span class="t-tag">[zsh]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="tiling"><span>+tile · Window Tiling</span><span class="t-tag">[wm]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="home"><span>1:home · Projects &amp; Widgets</span><span class="t-tag">[owl]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="widgetsStore"><span>Widgets Store</span><span class="t-tag">[545+]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="apps"><span>6:apps · TUI &amp; GUI Apps</span><span class="t-tag">[x11]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="terminalStore"><span>Terminal Store</span><span class="t-tag">[apt]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="themesPage"><span>Theme Studio &amp; Blur</span><span class="t-tag">[blur]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="omarchyStore"><span>Omarchy Theme Store</span><span class="t-tag">[git]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="themesQuick"><span>Omarchy Quick Switcher</span><span class="t-tag">[style]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="clock"><span>Waybar Clock &amp; Notify</span><span class="t-tag">[cal]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="files"><span>2:files · Explorer</span><span class="t-tag">[:3000]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="build"><span>4:build · Gradle Studio</span><span class="t-tag">[apk]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="design"><span>5:design · Layout Studio</span><span class="t-tag">[xml]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="devtools"><span>8:devtools · AI Agents</span><span class="t-tag">[15 ai]</span></button>
+          <button class="ws-tab" role="tab" aria-selected="false" data-key="settings"><span>Settings &amp; Backup</span><span class="t-tag">[zip]</span></button>
         </div>
 
         <div class="workspace-stage">
@@ -160,7 +182,7 @@
             <img id="stage-img" src="assets/showcase-terminal.png" alt="Armacy terminal running zsh on Ubuntu arm64" />
           </div>
           <div class="stage-details">
-            <span id="stage-badge" class="bento-tag">0:term</span>
+            <span id="stage-badge" class="bento-tag">[0:term]</span>
             <h3 id="stage-title">Full Ubuntu proot shell with Omarchy Waybar</h3>
             <p id="stage-desc">
               Run standard Linux CLI tools, zsh, Node.js, Python, and Git inside an isolated arm64 sandbox without root. Custom wallpapers, opacity, blur, and Termux extra-keys work together seamlessly.
@@ -175,19 +197,20 @@
       </div>
     </section>
 
-    <!-- Full 15-Screen Gallery with Filter -->
-    <section id="gallery" class="section-block">
-      <div class="section-header-row reveal">
+    <!-- Pane 3: Full 15-Screen Gallery -->
+    <section id="gallery" class="tui-pane reveal">
+      <div class="pane-title">┌─ [3] hardware captures (15) ─</div>
+
+      <div class="section-header-row">
         <div class="section-header">
-          <span class="section-kicker">┌─ full gallery</span>
-          <h2>15 distinct hardware captures</h2>
-          <p>Tap any screenshot to inspect it in full resolution.</p>
+          <h2>15 distinct screens captured on device</h2>
+          <p>Filter by subsystem or tap any frame to inspect in full resolution.</p>
         </div>
         <div class="filter-pills" role="group" aria-label="Filter screenshots">
-          <button class="filter-pill is-active" data-filter="all">All (15)</button>
-          <button class="filter-pill" data-filter="linux">Linux &amp; WM</button>
-          <button class="filter-pill" data-filter="themes">Themes &amp; UI</button>
-          <button class="filter-pill" data-filter="dev">Dev &amp; Build</button>
+          <button class="filter-pill is-active" data-filter="all">[all:15]</button>
+          <button class="filter-pill" data-filter="linux">[linux/wm]</button>
+          <button class="filter-pill" data-filter="themes">[themes/ui]</button>
+          <button class="filter-pill" data-filter="dev">[dev/build]</button>
         </div>
       </div>
 
@@ -255,65 +278,72 @@
       </div>
     </section>
 
-    <!-- Credits -->
-    <section id="credits" class="section-block is-last">
-      <div class="section-header reveal">
-        <span class="section-kicker">┌─ acknowledgments</span>
+    <!-- Pane 4: Credits -->
+    <section id="credits" class="tui-pane reveal">
+      <div class="pane-title">┌─ [4] credits &amp; lineage ─</div>
+
+      <div class="section-header">
         <h2>Built with gratitude for open-source pioneers.</h2>
       </div>
 
-      <div class="credits-list reveal">
+      <div class="credits-list">
         <a class="credit-row" href="https://omarchy.org" target="_blank" rel="noopener noreferrer">
           <div class="credit-left">
-            <strong>Omarchy</strong>
+            <strong>&gt; Omarchy</strong>
             <span>omarchy.org</span>
           </div>
           <p>For the Waybar aesthetic, <code>colors.toml</code> &amp; <code>hyprland.conf</code> theme specification, clock/calendar UX, and community theme ecosystem.</p>
-          <span class="credit-arrow" aria-hidden="true">↗</span>
+          <span class="credit-arrow" aria-hidden="true">[open ↗]</span>
         </a>
 
         <a class="credit-row" href="https://github.com/SimonSchubert/omalauncher" target="_blank" rel="noopener noreferrer">
           <div class="credit-left">
-            <strong>OmaLauncher</strong>
+            <strong>&gt; OmaLauncher</strong>
             <span>SimonSchubert/omalauncher</span>
           </div>
           <p>For the OWL widget language and runtime, 545+ widget ecosystem, and tiling desktop philosophy on Android.</p>
-          <span class="credit-arrow" aria-hidden="true">↗</span>
+          <span class="credit-arrow" aria-hidden="true">[open ↗]</span>
         </a>
 
         <a class="credit-row" href="https://github.com/vxyzview/xyzterm" target="_blank" rel="noopener noreferrer">
           <div class="credit-left">
-            <strong>xyzterm</strong>
+            <strong>&gt; xyzterm</strong>
             <span>vxyzview/xyzterm</span>
           </div>
           <p>For the clean, rock-solid proot Ubuntu terminal foundation and Android sandbox architecture.</p>
-          <span class="credit-arrow" aria-hidden="true">↗</span>
+          <span class="credit-arrow" aria-hidden="true">[open ↗]</span>
         </a>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
+  <!-- TUI Keybind Status Footer -->
+  <footer class="tui-footer">
+    <div class="tui-footer-inner">
       <div class="footer-brand">
-        <img src="assets/armacy-icon.png" alt="" width="20" height="20" />
-        <span>Armacy · GPL-3.0</span>
+        <img src="assets/armacy-icon.png" alt="" width="18" height="18" />
+        <span>armacy · utf-8 · gpl-3.0</span>
+      </div>
+      <div class="footer-keys">
+        <span>[↑/↓] switch module</span>
+        <span>[click] zoom screen</span>
+        <span>[esc] close</span>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://omarchy.org" target="_blank" rel="noopener noreferrer">Omarchy</a>
-        <a href="https://github.com/SimonSchubert/omalauncher" target="_blank" rel="noopener noreferrer">OmaLauncher</a>
+        <a href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">github</a>
+        <a href="https://omarchy.org" target="_blank" rel="noopener noreferrer">omarchy</a>
+        <a href="https://github.com/SimonSchubert/omalauncher" target="_blank" rel="noopener noreferrer">omalauncher</a>
         <a href="https://github.com/vxyzview/xyzterm" target="_blank" rel="noopener noreferrer">xyzterm</a>
       </div>
     </div>
   </footer>
 
   <div id="lightbox" class="lightbox" hidden aria-modal="true" role="dialog" aria-label="Screenshot preview">
-    <button id="lightbox-close" class="lightbox-close" aria-label="Close preview">Close</button>
+    <button id="lightbox-close" class="lightbox-close" aria-label="Close preview">[ESC] close</button>
     <img id="lightbox-img" src="" alt="" />
     <p id="lightbox-caption"></p>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
