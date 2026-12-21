@@ -256,7 +256,25 @@ lightbox.addEventListener('click', (e) => {
   if (e.target === lightbox) closeLightbox();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+  if (e.key === 'Escape' && !lightbox.hidden) {
+    closeLightbox();
+    return;
+  }
+  if (!lightbox.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'ArrowUp' || e.key === 'k') {
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+    const list = Array.from(tabs);
+    const idx = list.findIndex((t) => t.classList.contains('is-active'));
+    if (idx === -1) return;
+    if (e.key === 'ArrowDown' || e.key === 'j') {
+      const next = list[(idx + 1) % list.length];
+      next.click();
+    } else if (e.key === 'ArrowUp' || e.key === 'k') {
+      const prev = list[(idx - 1 + list.length) % list.length];
+      prev.click();
+    }
+  }
 });
 
 // Scroll Reveal Choreography
