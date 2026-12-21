@@ -126,7 +126,11 @@ fun GuiAppsPanel(
     var owlStoreAppsMode by remember { mutableStateOf(false) }
     val storeWidgets = remember { mutableStateListOf<StoreWidgetEntry>() }
     val storeOwlApps = remember { mutableStateListOf<StoreWidgetEntry>() }
-    var runningOwlAppFile by remember { mutableStateOf<File?>(null) }
+    var runningOwlAppFile: File?
+        get() = WorkspaceState.activeOwlAppFile
+        set(value) {
+            WorkspaceState.activeOwlAppFile = value
+        }
     var isLoadingWidgets by remember { mutableStateOf(false) }
     var widgetStoreError by remember { mutableStateOf<String?>(null) }
     var widgetSearchQuery by remember { mutableStateOf("") }
@@ -257,10 +261,11 @@ fun GuiAppsPanel(
     }
 
     if (runningOwlAppFile != null) {
-        OwlAppRunnerModal(
+        OwlAppInlineContent(
             owlFile = runningOwlAppFile!!,
             onDismiss = { runningOwlAppFile = null },
         )
+        return
     }
 
     // ── Diálogo: Preview completo de Widget/App da Loja ────────────────────

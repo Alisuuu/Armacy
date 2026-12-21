@@ -314,6 +314,20 @@ private fun ColumnScope.TerminalView(
 ) {
     val terminalOutputLabel = stringResource(strings.terminal_output)
     val scope = rememberCoroutineScope()
+    val pendingCmd = WorkspaceState.pendingTerminalCommand
+    LaunchedEffect(pendingCmd) {
+        if (!pendingCmd.isNullOrBlank()) {
+            repeat(25) {
+                val sess = terminalView.get()?.mTermSession
+                if (sess != null) {
+                    sess.write(pendingCmd)
+                    WorkspaceState.pendingTerminalCommand = null
+                    return@LaunchedEffect
+                }
+                kotlinx.coroutines.delay(100)
+            }
+        }
+    }
     AndroidView(
         factory = { context ->
             val client = TerminalBackEnd()

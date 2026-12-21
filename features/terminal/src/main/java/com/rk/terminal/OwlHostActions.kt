@@ -70,10 +70,22 @@ internal fun executeOwlAction(
     val cmdArg = args.firstOrNull()?.takeIf { it != dev.omalauncher.widgets.lang.Null }?.toString().orEmpty()
     when (actionName.lowercase(Locale.ROOT)) {
         "terminal" -> {
-            WorkspaceState.currentMode = WorkspaceMode.TERMINAL
-            onDismissRunner?.invoke()
+            val existingTerm = TilingManager.windows.firstOrNull { it.mode == WorkspaceMode.TERMINAL }
+            if (existingTerm != null && TilingManager.windows.size > 1) {
+                TilingManager.activeId = existingTerm.id
+                WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+            } else {
+                onDismissRunner?.invoke()
+                TilingManager.focusOrOpenSingle(WorkspaceMode.TERMINAL)
+            }
             if (cmdArg.isNotBlank()) {
-                terminalView.get()?.mTermSession?.write("$cmdArg\n")
+                val fullCmd = "$cmdArg\n"
+                val sess = terminalView.get()?.mTermSession
+                if (sess != null) {
+                    sess.write(fullCmd)
+                } else {
+                    WorkspaceState.pendingTerminalCommand = fullCmd
+                }
             }
         }
         "copy" -> {

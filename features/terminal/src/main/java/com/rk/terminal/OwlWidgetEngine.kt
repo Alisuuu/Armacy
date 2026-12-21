@@ -1516,6 +1516,19 @@ fun OwlAppRunnerModal(
     owlFile: File,
     onDismiss: () -> Unit,
 ) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        OwlAppInlineContent(owlFile = owlFile, onDismiss = onDismiss)
+    }
+}
+
+@Composable
+fun OwlAppInlineContent(
+    owlFile: File,
+    onDismiss: () -> Unit,
+) {
     var compiled by remember(owlFile.absolutePath) { mutableStateOf<OwlWidget?>(null) }
     LaunchedEffect(owlFile.absolutePath) {
         compiled = withContext(Dispatchers.Default) { OwlWidgetEngine.compileOwlFile(owlFile) }
@@ -1523,14 +1536,10 @@ fun OwlAppRunnerModal(
     val prog = compiled?.program
     val runtimeErrors = remember(owlFile.absolutePath) { mutableStateMapOf<String, String>() }
     var refreshNonce by remember { mutableIntStateOf(0) }
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    Surface(
+        modifier = Modifier.fillMaxSize().background(OmarchyTokens.VoidBg),
+        color = OmarchyTokens.VoidBg,
     ) {
-        Surface(
-            modifier = Modifier.fillMaxSize().background(OmarchyTokens.VoidBg),
-            color = OmarchyTokens.VoidBg,
-        ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 val loaded = compiled
                 if (loaded == null) {
@@ -1716,7 +1725,6 @@ fun OwlAppRunnerModal(
                 }
             }
         }
-    }
 }
 
 
