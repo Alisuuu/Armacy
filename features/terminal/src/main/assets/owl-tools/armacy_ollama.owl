@@ -1,0 +1,200 @@
+app "Ollama Studio (Armacy)" {
+  meta { owl: 15; description: "Armacy port of Ollama: 1-tap Ubuntu arm64 install, server control, inline AI chat, model pull & GGUF import"; version: "2.0"; license: "MIT"; category: "dev" }
+  title: "ollama studio"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#1A1B26"/>
+    <ellipse cx="130" cy="208" rx="66" ry="16" fill="#0E1018" fill-opacity="0.65"/>
+    <path d="M86 196c-4-32 4-60 20-80h48c16 20 24 48 20 80z" fill="#A87A50"/>
+    <path d="M76 90L68 42c-1-8 8-12 13-6l27 30z" fill="#D8AC78"/>
+    <path d="M180 90l8-48c1-8-8-12-13-6l-27 30z" fill="#C99A6A"/>
+    <path d="M78 82c0-27 22-45 50-45s50 18 50 45c0 32-21 55-50 55s-50-23-50-55z" fill="#E4BB8A"/>
+    <ellipse cx="128" cy="125" rx="31" ry="22" fill="#F2D6AE"/>
+    <circle cx="106" cy="94" r="6" fill="#2A2028"/>
+    <circle cx="150" cy="94" r="6" fill="#2A2028"/>
+  </svg>"""
+
+  state pullName = ""
+  state promptTxt = ""
+  state activeModel = ""
+  state ctxSize = 4096
+  state tab = "models"
+  let pullField = pullName
+  let promptField = promptTxt
+
+  source ollamaBin = cmd("command -v ollama >/dev/null 2>&1 && ollama --version 2>/dev/null | head -n1 || echo missing") every 8s
+  source server = cmd("curl -fsS --max-time 2 http://127.0.0.1:11434/api/version 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get(\"version\",\"running\"))' 2>/dev/null || echo stopped") every 4s
+  source loaded = cmd("ollama ps 2>/dev/null | tail -n +2 | awk '{print $1}' | sort -u | python3 -c 'import sys,json; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))'") every 5s json
+  source models = cmd("""python3 -c '
+import json, subprocess
+try:
+    out = subprocess.check_output(["ollama", "list"], text=True, stderr=subprocess.DEVNULL, timeout=4).splitlines()[1:]
+    res = []
+    for ln in out:
+        cols = ln.split()
+        if len(cols) >= 4:
+            res.append({"name": cols[0], "size": cols[2] + " " + cols[3]})
+    print(json.dumps(res))
+except Exception:
+    print("[]")
+'""") every 6s json
+  source chatOut = cmd("cat ~/.cache/armacy-ollama-chat.txt 2>/dev/null || echo 'Select a model and send a prompt to chat inline.'") every 1s
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "ollama studio"; style: huge; bold: true }
+    Text { text: "arm64 ubuntu proot port · local LLM server & chat"; style: muted }
+
+    Row { gap: 6
+      for t in ["models", "chat", "settings"] key t {
+        Button { text: t; color: tab == t ? accent : muted; onTap: tab = t }
+      }
+    }
+
+    Box {
+      radius: 12 * corners
+      background: surface
+      padding: 14
+      Column { gap: 10
+        Row { gap: 8; align: center
+          Text { text: "server"; style: title; weight: 1 }
+          Text { text: server == "stopped" ? "stopped" : "v${server}"; color: server == "stopped" ? red : accent; bold: true }
+        }
+        if ollamaBin == "missing" {
+          Column { gap: 8
+            Text { text: "Ollama binary not found in Ubuntu proot."; color: orange; style: small }
+            Row { gap: 8
+              Button {
+                text: "install ollama (arm64)"
+                color: accent
+                onTap: terminal("curl -fsSL https://ollama.com/install.sh | sh || (mkdir -p /tmp/ol && curl -L https://ollama.com/download/ollama-linux-arm64.tgz | tar -xz -C /usr/local)", "install ollama")
+              }
+              Button { text: "guide"; onTap: url("https://ollama.com/download/linux") }
+            }
+          }
+        } else if server == "stopped" {
+          Row { gap: 8
+            Button {
+              text: "start server"
+              color: accent
+              onTap: run("OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=${int(ctxSize)} nohup setsid ollama serve >/tmp/ollama-server.log 2>&1 </dev/null &")
+            }
+            Button { text: "view log"; onTap: terminal("tail -f /tmp/ollama-server.log", "ollama log") }
+          }
+        } else {
+          Row { gap: 8
+            Button { text: "stop"; color: red; onTap: run("pkill -f 'ollama serve'") }
+            Button { text: "log"; onTap: terminal("tail -n 60 -f /tmp/ollama-server.log", "ollama log") }
+          }
+        }
+      }
+    }
+
+    if tab == "models" {
+      Text { text: "installed models (${len(models ?? [])})"; style: title }
+      Column { gap: 8
+        for m in models ?? [] key m.name {
+          Box {
+            radius: 10 * corners
+            background: surface
+            padding: 12
+            Column { gap: 8
+              Row { gap: 8; align: center
+                Text { text: m.name; bold: true; weight: 1 }
+                Text { text: m.size; color: muted; style: small }
+              }
+              Row { gap: 6
+                Button { text: "use in chat"; color: accent; onTap: { activeModel = m.name; tab = "chat" } }
+                Button { text: "tui chat"; onTap: terminal("ollama run ${sh(m.name)}", m.name) }
+                if loaded != null && loaded.any(x => x == m.name) {
+                  Button { text: "unload"; color: orange; onTap: run("ollama stop ${sh(m.name)}") }
+                }
+                Button { text: "rm"; color: red; onTap: run("ollama rm ${sh(m.name)}") }
+              }
+            }
+          }
+        }
+        if len(models ?? []) == 0 {
+          Text { text: "no models yet — pull a fast small model below"; color: muted; style: small }
+        }
+      }
+
+      Text { text: "quick pull (arm64 friendly)"; style: title }
+      Row { gap: 6
+        Button { text: "qwen2.5:0.5b"; onTap: terminal("ollama pull qwen2.5:0.5b", "pull qwen2.5:0.5b") }
+        Button { text: "llama3.2:1b"; onTap: terminal("ollama pull llama3.2:1b", "pull llama3.2:1b") }
+        Button { text: "qwen2.5-coder:1.5b"; onTap: terminal("ollama pull qwen2.5-coder:1.5b", "pull coder") }
+      }
+
+      Row { gap: 8
+        Input { placeholder: "custom model (e.g. gemma2:2b)"; text: pullField; onChange: pullName = value; onSubmit: pullName = value; weight: 1 }
+        Button { text: "pull"; color: accent; onTap: { if trim(pullName) != "" { terminal("ollama pull ${sh(trim(pullName))}", "pull ${trim(pullName)}") } } }
+      }
+    }
+
+    if tab == "chat" {
+      Text { text: "inline prompt (${activeModel != '' ? activeModel : ((models ?? [])[0].name ?? 'none')})"; style: title }
+      Input { placeholder: "Ask anything or paste code..."; text: promptField; onChange: promptTxt = value; onSubmit: promptTxt = value }
+      Row { gap: 8
+        Button {
+          text: "send"
+          color: accent
+          onTap: {
+            let mdl = activeModel != "" ? activeModel : ((models ?? [])[0].name ?? "")
+            if mdl != "" && trim(promptTxt) != "" {
+              run("""python3 -c '
+import json, urllib.request, os
+req = urllib.request.Request(
+    "http://127.0.0.1:11434/api/generate",
+    data=json.dumps({"model": ${sh(mdl)}, "prompt": ${sh(promptTxt)}, "stream": False}).encode(),
+    headers={"Content-Type": "application/json"},
+)
+os.makedirs(os.path.expanduser("~/.cache"), exist_ok=True)
+with open(os.path.expanduser("~/.cache/armacy-ollama-chat.txt"), "w") as f:
+    f.write("Generating...\n")
+try:
+    with urllib.request.urlopen(req, timeout=120) as r:
+        data = json.loads(r.read().decode())
+    out = data.get("response", "(empty)")
+except Exception as e:
+    out = f"Error: {e}"
+with open(os.path.expanduser("~/.cache/armacy-ollama-chat.txt"), "w") as f:
+    f.write(out)
+'""")
+            }
+          }
+        }
+        Button { text: "copy reply"; onTap: copy(chatOut ?? "") }
+      }
+      Box {
+        radius: 10 * corners
+        background: surface
+        padding: 12
+        Text { text: chatOut ?? ""; style: small }
+      }
+    }
+
+    if tab == "settings" {
+      Box {
+        radius: 12 * corners
+        background: surface
+        padding: 14
+        Column { gap: 10
+          Text { text: "context window"; style: title }
+          Row { gap: 8; align: center
+            Text { text: "tokens"; width: 70; color: muted }
+            Slider { value: ctxSize; min: 512; max: 32768; step: 512; onChange: ctxSize = value; weight: 1 }
+            Text { text: "${int(ctxSize)}"; width: 64 }
+          }
+          Text { text: "import local .gguf"; style: title }
+          Button {
+            text: "import from /sdcard/Download"
+            onTap: terminal("ls -lh /sdcard/Download/*.gguf 2>/dev/null && read -p 'GGUF filename: ' f && echo \"FROM /sdcard/Download/$f\" > /tmp/Modelfile && ollama create \"${f%.gguf}\" -f /tmp/Modelfile || echo 'No .gguf files in /sdcard/Download'", "import gguf")
+          }
+        }
+      }
+    }
+  }
+}

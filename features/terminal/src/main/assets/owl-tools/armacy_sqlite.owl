@@ -1,0 +1,89 @@
+app "SQLite & DB Studio" {
+  meta { owl: 15; description: "Browse .db / .sqlite files, inspect table schemas, and execute live SQL queries"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "sqlite studio"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <ellipse cx="128" cy="74" rx="68" ry="24" fill="none" stroke="#9CCFD8" stroke-width="14"/>
+    <path d="M60 74v108c0 13 30 24 68 24s68-11 68-24V74" fill="none" stroke="#9CCFD8" stroke-width="14"/>
+    <path d="M60 128c0 13 30 24 68 24s68-11 68-24" fill="none" stroke="#EB6F92" stroke-width="12"/>
+  </svg>"""
+
+  state dbPath = "/sdcard/Download/dev/test.db"
+  state sqlQuery = "SELECT name, type FROM sqlite_master;"
+  let dbField = dbPath
+  let sqlField = sqlQuery
+
+  source dbs = cmd("""python3 -c '
+import json, os, glob
+found = []
+for base in [os.path.expanduser("~/.config"), "/sdcard/Download/dev"]:
+    for ext in ("*.db", "*.sqlite", "*.sqlite3"):
+        found += glob.glob(f"{base}/**/{ext}", recursive=True)[:15]
+print(json.dumps(sorted(set(found))[:25]))
+'""") every 10s json
+
+  source sqlOut = cmd("cat ~/.cache/armacy-sql-out.txt 2>/dev/null || echo 'Select a database or run a query.'") every 1s
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "sqlite & db studio"; style: huge; bold: true }
+    Text { text: "inspect tables and run SQL queries"; style: muted }
+
+    Input { placeholder: "path to .db / .sqlite"; text: dbField; onChange: dbPath = value; onSubmit: dbPath = value }
+
+    if len(dbs ?? []) > 0 {
+      Text { text: "discovered databases"; style: title }
+      Column { gap: 6
+        for f in dbs ?? [] key f {
+          Button { text: f; onTap: dbPath = f }
+        }
+      }
+    }
+
+    Text { text: "sql query"; style: title }
+    Input { placeholder: "SELECT * FROM ..."; text: sqlField; onChange: sqlQuery = value; onSubmit: sqlQuery = value }
+
+    Row { gap: 8
+      Button {
+        text: "execute sql"
+        color: accent
+        onTap: run("""python3 -c '
+import sqlite3, json, os
+p = ${sh(trim(dbPath))}
+q = ${sh(sqlQuery)}
+os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+try:
+    con = sqlite3.connect(p)
+    cur = con.cursor()
+    cur.execute(q)
+    if cur.description:
+        cols = [d[0] for d in cur.description]
+        rows = cur.fetchall()[:100]
+        lines = [" | ".join(cols), "-" * 40] + [" | ".join(str(x) for x in r) for r in rows]
+        out = "\n".join(lines) if rows else "(0 rows)"
+    else:
+        con.commit()
+        out = f"OK. Rows affected: {cur.rowcount}"
+    con.close()
+except Exception as e:
+    out = f"SQL Error: {e}"
+os.makedirs(os.path.expanduser("~/.cache"), exist_ok=True)
+with open(os.path.expanduser("~/.cache/armacy-sql-out.txt"), "w") as f:
+    f.write(out)
+'""")
+      }
+      Button { text: "list tables"; onTap: sqlQuery = "SELECT name, sql FROM sqlite_master WHERE type='table';" }
+      Button { text: "sqlite3 shell"; onTap: terminal("sqlite3 ${sh(trim(dbPath))}", "sqlite3") }
+    }
+
+    Box {
+      radius: 10 * corners
+      background: surface
+      padding: 12
+      Text { text: sqlOut ?? ""; style: small }
+    }
+  }
+}

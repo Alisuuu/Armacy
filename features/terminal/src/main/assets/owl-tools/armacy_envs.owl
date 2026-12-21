@@ -1,0 +1,76 @@
+app "Python & Node Envs" {
+  meta { owl: 15; description: "Manage Python venvs, pip packages, Node.js workspaces, and quick live dev servers"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "python & node envs"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <path d="M128 48l72 42v76l-72 42-72-42V90z" fill="none" stroke="#A6E3A1" stroke-width="14" stroke-linejoin="round"/>
+    <circle cx="128" cy="128" r="22" fill="#F6C177"/>
+  </svg>"""
+
+  state envName = ""
+  state pkgName = ""
+  let envField = envName
+  let pkgField = pkgName
+
+  source venvs = cmd("""python3 -c '
+import json, os, glob
+d = os.path.expanduser("~/.venvs")
+os.makedirs(d, exist_ok=True)
+res = []
+for p in sorted(glob.glob(f"{d}/*")):
+    if os.path.isdir(p) and os.path.isfile(os.path.join(p, "bin/python")):
+        res.append({"name": os.path.basename(p), "path": p})
+print(json.dumps(res))
+'""") every 5s json
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "python & node envs"; style: huge; bold: true }
+    Text { text: "isolated ~/.venvs & npm workspaces"; style: muted }
+
+    Text { text: "create python venv"; style: title }
+    Row { gap: 8
+      Input { placeholder: "venv name (e.g. ml, api)"; text: envField; onChange: envName = value; onSubmit: envName = value; weight: 1 }
+      Button {
+        text: "create"
+        color: accent
+        onTap: {
+          if trim(envName) != "" {
+            terminal("python3 -m venv ~/.venvs/${sh(trim(envName))} && source ~/.venvs/${sh(trim(envName))}/bin/activate && python --version", "venv ${trim(envName)}")
+            envName = ""
+          }
+        }
+      }
+    }
+
+    Text { text: "saved venvs (${len(venvs ?? [])})"; style: title }
+    Column { gap: 8
+      for v in venvs ?? [] key v.name {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 12
+          Row { gap: 8; align: center
+            Text { text: v.name; bold: true; weight: 1 }
+            Button { text: "activate"; color: accent; onTap: terminal("source ${sh(v.path)}/bin/activate && exec bash", v.name) }
+            Button { text: "pip list"; onTap: terminal("${sh(v.path)}/bin/pip list", "pip ${v.name}") }
+            Button { text: "rm"; color: red; onTap: run("rm -rf ${sh(v.path)}") }
+          }
+        }
+      }
+      if len(venvs ?? []) == 0 {
+        Text { text: "no venvs in ~/.venvs yet"; color: muted; style: small }
+      }
+    }
+
+    Text { text: "quick pip / npm install"; style: title }
+    Input { placeholder: "package name (e.g. fastapi, vite, typescript)"; text: pkgField; onChange: pkgName = value; onSubmit: pkgName = value }
+    Row { gap: 8
+      Button { text: "pip install"; onTap: { if trim(pkgName) != "" { terminal("pip install ${sh(trim(pkgName))}", "pip") } } }
+      Button { text: "npm i -g"; onTap: { if trim(pkgName) != "" { terminal("npm install -g ${sh(trim(pkgName))}", "npm") } } }
+    }
+  }
+}

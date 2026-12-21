@@ -1,0 +1,136 @@
+app "Lua Studio & Runner" {
+  meta { owl: 15; description: "Write, run, benchmark, and play Lua 5.4 / LuaJIT scripts & terminal games inside Armacy"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "lua studio"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#0D1226"/>
+    <circle cx="122" cy="134" r="68" fill="#3B82F6"/>
+    <circle cx="150" cy="108" r="18" fill="#F4F4F6"/>
+    <circle cx="192" cy="64" r="16" fill="#3B82F6"/>
+  </svg>"""
+
+  state scriptName = ""
+  state scriptCode = ""
+  state evalExpr = "print('Lua ' .. _VERSION .. ' | 2^10 = ' .. (2^10))"
+  let nameField = scriptName
+  let codeField = scriptCode
+  let evalField = evalExpr
+
+  source luaBin = cmd("command -v luajit >/dev/null 2>&1 && luajit -v || (command -v lua5.4 >/dev/null 2>&1 && lua5.4 -v || (command -v lua >/dev/null 2>&1 && lua -v || echo missing))") every 8s
+  source scripts = cmd("""python3 -c '
+import json, os, glob
+
+d = os.path.expanduser("~/.config/armacy-lua")
+os.makedirs(d, exist_ok=True)
+if not os.listdir(d):
+    samples = {
+        "snake_game.lua": "-- Interactive Terminal Snake in pure Lua!\nmath.randomseed(os.time())\nlocal w, h = 24, 12\nlocal sx, sy, dx, dy = 12, 6, 1, 0\nlocal fx, fy = math.random(2, w-1), math.random(2, h-1)\nlocal score = 0\nos.execute(\"stty raw -echo\")\nlocal function read_key()\n  local f = io.popen(\"dd bs=1 count=1 2>/dev/null\")\n  return \"\"\nend\nprint(\"=== Lua Terminal Demo ===\")\nfor i=1,10 do\n  print(string.format(\"Frame %02d | Snake(%d,%d) -> Food(%d,%d) | Score=%d\", i, sx, sy, fx, fy, score))\n  sx = (sx % (w-2)) + 1\nend\nos.execute(\"stty sane\")\n",
+        "coroutines_demo.lua": "-- Producer / Consumer Coroutines\nlocal producer = coroutine.create(function()\n  for i = 1, 5 do\n    print(\"[producer] yield job #\" .. i)\n    coroutine.yield(\"task-\" .. i)\n  end\nend)\nwhile coroutine.status(producer) ~= \"dead\" do\n  local ok, val = coroutine.resume(producer)\n  if ok and val then print(\"[consumer] processed \" .. val) end\nend\n",
+        "bench_fib.lua": "-- LuaJIT / Lua 5.4 Benchmark\nlocal function fib(n)\n  if n < 2 then return n end\n  return fib(n-1) + fib(n-2)\nend\nlocal t0 = os.clock()\nlocal r = fib(32)\nprint(string.format(\"fib(32) = %d in %.2f ms\", r, (os.clock() - t0) * 1000))\n"
+    }
+    for k, v in samples.items():
+        with open(os.path.join(d, k), "w") as f:
+            f.write(v)
+
+items = []
+for p in sorted(glob.glob(f"{d}/*.lua")):
+    with open(p, errors="replace") as f:
+        txt = f.read()
+    items.append({"name": os.path.basename(p), "path": p, "preview": txt[:180], "full": txt})
+print(json.dumps(items))
+'""") every 3s json
+
+  source lastOut = cmd("cat ~/.cache/armacy-lua-out.txt 2>/dev/null || echo 'Tap Run on any .lua script or execute a one-liner below.'") every 1s
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "lua studio"; style: huge; bold: true }
+    Text { text: luaBin == "missing" ? "Lua not installed yet" : luaBin; color: luaBin == "missing" ? red : accent; style: small }
+
+    if luaBin == "missing" {
+      Box {
+        radius: 12 * corners
+        background: surface
+        padding: 14
+        Column { gap: 8
+          Text { text: "Install Lua 5.4 + LuaJIT + LuaRocks in Ubuntu"; style: small }
+          Button { text: "install lua5.4 & luajit"; color: accent; onTap: terminal("apt update && apt install -y lua5.4 luajit luarocks", "install lua") }
+        }
+      }
+    }
+
+    Text { text: "quick lua eval"; style: title }
+    Input { placeholder: "print(1 + 2)"; text: evalField; onChange: evalExpr = value; onSubmit: evalExpr = value }
+    Row { gap: 8
+      Button {
+        text: "run eval"
+        color: accent
+        onTap: run("L=$(command -v luajit || command -v lua5.4 || command -v lua); $L -e ${sh(evalExpr)} > ~/.cache/armacy-lua-out.txt 2>&1")
+      }
+      Button {
+        text: "open lua repl"
+        onTap: terminal("luajit || lua5.4 || lua", "lua repl")
+      }
+    }
+
+    Text { text: "output"; style: title }
+    Box {
+      radius: 10 * corners
+      background: surface
+      padding: 12
+      Text { text: lastOut ?? ""; style: small }
+    }
+
+    Text { text: "lua scripts (~/.config/armacy-lua)"; style: title }
+    Column { gap: 8
+      for s in scripts ?? [] key s.name {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 12
+          Column { gap: 8
+            Text { text: s.name; bold: true }
+            Text { text: s.preview; color: muted; style: small }
+            Row { gap: 8
+              Button {
+                text: "run"
+                color: accent
+                onTap: run("L=$(command -v luajit || command -v lua5.4 || command -v lua); timeout 15 $L ${sh(s.path)} > ~/.cache/armacy-lua-out.txt 2>&1")
+              }
+              Button {
+                text: "play in terminal"
+                onTap: terminal("L=$(command -v luajit || command -v lua5.4 || command -v lua); $L ${sh(s.path)}", s.name)
+              }
+              Button { text: "rm"; color: red; onTap: run("rm -f ${sh(s.path)}") }
+            }
+          }
+        }
+      }
+    }
+
+    Text { text: "create .lua script"; style: title }
+    Input { placeholder: "filename (e.g. my_game.lua)"; text: nameField; onChange: scriptName = value; onSubmit: scriptName = value }
+    Input { placeholder: "Lua code..."; text: codeField; onChange: scriptCode = value; onSubmit: scriptCode = value }
+    Button {
+      text: "save .lua"
+      color: accent
+      onTap: {
+        if trim(scriptName) != "" && trim(scriptCode) != "" {
+          run("""python3 -c '
+import os
+n = ${sh(trim(scriptName))}
+if not n.endswith(".lua"): n = n + ".lua"
+d = os.path.expanduser("~/.config/armacy-lua")
+os.makedirs(d, exist_ok=True)
+with open(os.path.join(d, n), "w") as f:
+    f.write(${sh(scriptCode)} + "\n")
+'""")
+          scriptName = ""
+          scriptCode = ""
+        }
+      }
+    }
+  }
+}
