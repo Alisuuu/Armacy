@@ -1,0 +1,57 @@
+{
+  "buildFiles": [
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/usr/local/bin/ninja",
+      "-C",
+      "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/usr/local/bin/ninja",
+    "-C",
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "cli_obj::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "cli_obj"
+    },
+    "loader_-m32::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "loader_-m32",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/arm64-v8a/loader/libloader32.so",
+      "runtimeFiles": []
+    },
+    "loader_64::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "loader_64",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/arm64-v8a/loader/libloader.so",
+      "runtimeFiles": []
+    },
+    "proot::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "proot",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/build/intermediates/cxx/Debug/3v722n6h/obj/arm64-v8a/libproot.so",
+      "runtimeFiles": []
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [
+    "c"
+  ],
+  "cppFileExtensions": []
+}

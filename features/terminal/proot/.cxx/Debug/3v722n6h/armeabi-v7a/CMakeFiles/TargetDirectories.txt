@@ -1,0 +1,9 @@
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/cli_obj.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/loader_64.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/proot.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/edit_cache.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/rebuild_cache.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/list_install_components.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/install.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/install/local.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/armeabi-v7a/CMakeFiles/install/strip.dir

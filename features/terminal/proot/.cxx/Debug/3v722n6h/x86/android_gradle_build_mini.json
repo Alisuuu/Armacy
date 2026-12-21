@@ -1,0 +1,38 @@
+{
+  "buildFiles": [
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/usr/local/bin/ninja",
+      "-C",
+      "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/usr/local/bin/ninja",
+    "-C",
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "loader_64::@6890427a1f51a3e7e1df": {
+      "artifactName": "loader_64",
+      "abi": "x86",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/loader/libloader.so",
+      "runtimeFiles": []
+    },
+    "proot::@6890427a1f51a3e7e1df": {
+      "artifactName": "proot",
+      "abi": "x86",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/build/intermediates/cxx/Debug/3v722n6h/obj/x86/libproot.so",
+      "runtimeFiles": []
+    },
+    "cli_obj::@6890427a1f51a3e7e1df": {
+      "artifactName": "cli_obj",
+      "abi": "x86",
+      "runtimeFiles": []
+    }
+  }
+}

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Armacy — Ubuntu proot &amp; Omarchy Workspace for Android</title>
+  <meta name="description" content="Armacy brings a real Ubuntu proot Linux shell, Omarchy themes and Waybar, Gradle build studio, and desktop widgets to Android." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="waybar">
+    <div class="waybar-inner">
+      <a class="brand" href="#top" aria-label="Armacy home">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="brand-name">armacy</span>
+        <span class="brand-tag">ubuntu proot</span>
+      </a>
+      <nav class="waybar-nav" aria-label="Primary navigation">
+        <a href="#showcase">Showcase</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#credits">Credits</a>
+        <a class="nav-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="hero-kicker">Android 8.0+ · No root · GPL-3.0</p>
+        <h1>A pocket Linux workstation styled by Omarchy.</h1>
+        <p class="hero-lead">
+          Armacy pairs a real Ubuntu proot terminal with an interactive Waybar, full Omarchy theme &amp; wallpaper support, live desktop widgets, and an on-device Android build studio.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          <a class="btn btn-ghost" href="#showcase">Explore features</a>
+        </div>
+        <dl class="hero-specs">
+          <div>
+            <dt>Environment</dt>
+            <dd>Ubuntu proot (arm64)</dd>
+          </div>
+          <div>
+            <dt>Theming</dt>
+            <dd>Omarchy colors.toml + blur</dd>
+          </div>
+          <div>
+            <dt>Tooling</dt>
+            <dd>Gradle, Editor, X11, Design</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-stage">
+        <div class="hero-frame">
+          <img src="assets/showcase-terminal.png" alt="Armacy terminal running zsh on Ubuntu arm64 with Omarchy Waybar and custom wallpaper" />
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase" class="showcase">
+      <div class="section-head">
+        <h2>Built for real work on the device</h2>
+        <p>Select a workspace module to inspect how Armacy brings desktop Linux ergonomics to Android.</p>
+      </div>
+
+      <div class="showcase-grid">
+        <div class="showcase-tabs" role="tablist" aria-label="Armacy workspace modules">
+          <button class="tab-btn is-active" role="tab" aria-selected="true" data-key="terminal">
+            <span class="tab-title">0:term — Ubuntu proot Shell</span>
+            <span class="tab-sub">zsh/bash, extra-keys, wallpaper &amp; blur</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-key="themes">
+            <span class="tab-title">Omarchy // Style &amp; Store</span>
+            <span class="tab-sub">GitHub theme installer, colors.toml &amp; wallpapers</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-key="home">
+            <span class="tab-title">1:home — Projects &amp; Widgets</span>
+            <span class="tab-sub">Live OmaLauncher-style widgets &amp; quick launchers</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-key="clock">
+            <span class="tab-title">Waybar Clock &amp; Notifications</span>
+            <span class="tab-sub">Interactive calendar + Linux notify-send bridge</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-key="files">
+            <span class="tab-title">2:files — Explorer &amp; Quick Actions</span>
+            <span class="tab-sub">Path shortcuts, Node/HTTP servers &amp; ZIP backup</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-key="build">
+            <span class="tab-title">4:build — Android Gradle Studio</span>
+            <span class="tab-sub">Compile APKs, inspect SDKs &amp; stream live logs</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-key="apps">
+            <span class="tab-title">6:apps — Launcher &amp; Stores</span>
+            <span class="tab-sub">TUI/GUI apps, Widgets Store &amp; Terminal Store</span>
+          </button>
+        </div>
+
+        <div class="showcase-detail">
+          <div class="detail-preview">
+            <img id="showcase-img" src="assets/showcase-terminal.png" alt="Armacy terminal workspace" />
+          </div>
+          <div class="detail-copy">
+            <span id="showcase-badge" class="detail-badge">Terminal</span>
+            <h3 id="showcase-title">Full Ubuntu proot shell with Omarchy Waybar</h3>
+            <p id="showcase-desc">
+              Run standard Linux CLI tools, zsh, Node.js, Python, and Git inside an isolated arm64 sandbox without root. Custom wallpapers, opacity, and Termux extra-keys stay responsive across portrait and desktop modes.
+            </p>
+            <ul id="showcase-points" class="detail-points">
+              <li>Multi-session tabs with persistent processes</li>
+              <li>Hardware keyboard shortcuts &amp; mouse support</li>
+              <li>Dynamic border radius &amp; translucency from theme configs</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="gallery">
+      <div class="section-head">
+        <h2>Captured directly on Android</h2>
+        <p>Every screen below was captured from Armacy running on hardware. Click any frame to inspect it up close.</p>
+      </div>
+
+      <div class="gallery-grid">
+        <figure class="gallery-item" data-full="assets/showcase-terminal.png" data-caption="Ubuntu proot shell with Omarchy Waybar and translucent wallpaper">
+          <img src="assets/showcase-terminal.png" alt="Armacy Ubuntu proot terminal" loading="lazy" />
+          <figcaption>
+            <strong>Ubuntu proot Shell</strong>
+            <span>Waybar + extra-keys + wallpaper</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-full="assets/showcase-themes.png" data-caption="Omarchy // Style quick switcher with community themes and wallpapers">
+          <img src="assets/showcase-themes.png" alt="Omarchy theme and wallpaper switcher" loading="lazy" />
+          <figcaption>
+            <strong>Omarchy // Style</strong>
+            <span>Themes, wallpapers &amp; store</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-full="assets/showcase-home.png" data-caption="Home workspace with project manager and live GitHub Trending widget">
+          <img src="assets/showcase-home.png" alt="Armacy home workspace and widgets" loading="lazy" />
+          <figcaption>
+            <strong>Home &amp; Widgets</strong>
+            <span>Projects + live OWL widgets</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-full="assets/showcase-clock.png" data-caption="Waybar clock popup with interactive calendar and Linux notification center">
+          <img src="assets/showcase-clock.png" alt="Waybar clock calendar and notifications" loading="lazy" />
+          <figcaption>
+            <strong>Clock &amp; Notifications</strong>
+            <span>Calendar + notify-send bridge</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-full="assets/showcase-build.png" data-caption="On-device Android Gradle Build Studio with live logs and project actions">
+          <img src="assets/showcase-build.png" alt="Armacy Android Gradle build studio" loading="lazy" />
+          <figcaption>
+            <strong>Build Studio</strong>
+            <span>Gradle, APK packaging &amp; SDKs</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-full="assets/showcase-files.png" data-caption="File Explorer with quick Linux/Android path chips and local server launcher">
+          <img src="assets/showcase-files.png" alt="Armacy file explorer" loading="lazy" />
+          <figcaption>
+            <strong>File Explorer</strong>
+            <span>Quick paths &amp; local servers</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-full="assets/showcase-apps.png" data-caption="Apps tab with launcher, Widgets Store, and Terminal Store">
+          <img src="assets/showcase-apps.png" alt="Armacy apps and stores" loading="lazy" />
+          <figcaption>
+            <strong>Apps &amp; Stores</strong>
+            <span>TUI/GUI, widgets &amp; apt store</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-full="assets/showcase-store.png" data-caption="Theme manager with Omarchy Store, live previews, and custom wallpapers">
+          <img src="assets/showcase-store.png" alt="Armacy theme settings and Omarchy Store" loading="lazy" />
+          <figcaption>
+            <strong>Themes &amp; Store</strong>
+            <span>Previews, blur &amp; wallpapers</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-full="assets/showcase-settings.png" data-caption="Settings with full workspace export/import ZIP backup">
+          <img src="assets/showcase-settings.png" alt="Armacy settings and backup" loading="lazy" />
+          <figcaption>
+            <strong>Settings &amp; Backup</strong>
+            <span>Full workspace ZIP export</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="credits" class="credits">
+      <div class="section-head">
+        <h2>Credits &amp; Acknowledgments</h2>
+        <p>Armacy is built with deep appreciation for the open-source projects that shaped its architecture and visual language.</p>
+      </div>
+
+      <div class="credits-grid">
+        <a class="credit-card" href="https://omarchy.org" target="_blank" rel="noopener noreferrer">
+          <div class="credit-top">
+            <span class="credit-name">Omarchy</span>
+            <span class="credit-link">omarchy.org</span>
+          </div>
+          <p>For the iconic Waybar aesthetic, <code>colors.toml</code> theme format, clock/calendar UX, and vibrant community theme ecosystem.</p>
+        </a>
+
+        <a class="credit-card" href="https://github.com/Alisuuu/alauncher" target="_blank" rel="noopener noreferrer">
+          <div class="credit-top">
+            <span class="credit-name">OmaLauncher</span>
+            <span class="credit-link">Alisuuu/alauncher</span>
+          </div>
+          <p>For the OWL widget engine, tiling workspace spirit, and Android desktop customization philosophy.</p>
+        </a>
+
+        <a class="credit-card" href="https://github.com/vxyzview/xyzterm" target="_blank" rel="noopener noreferrer">
+          <div class="credit-top">
+            <span class="credit-name">xyzterm</span>
+            <span class="credit-link">vxyzview/xyzterm</span>
+          </div>
+          <p>For the clean, rock-solid proot Ubuntu terminal foundation and Android sandbox runtime.</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Armacy · Open-source under GPL-3.0</span>
+      <div class="footer-links">
+        <a href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">Source Code</a>
+        <a href="https://omarchy.org" target="_blank" rel="noopener noreferrer">Omarchy</a>
+        <a href="https://github.com/Alisuuu/alauncher" target="_blank" rel="noopener noreferrer">OmaLauncher</a>
+        <a href="https://github.com/vxyzview/xyzterm" target="_blank" rel="noopener noreferrer">xyzterm</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="lightbox" class="lightbox" hidden aria-modal="true" role="dialog" aria-label="Screenshot preview">
+    <button id="lightbox-close" class="lightbox-close" aria-label="Close preview">&times;</button>
+    <img id="lightbox-img" src="" alt="" />
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

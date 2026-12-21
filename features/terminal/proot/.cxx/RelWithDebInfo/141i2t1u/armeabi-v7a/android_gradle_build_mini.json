@@ -1,0 +1,38 @@
+{
+  "buildFiles": [
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/bin/ninja",
+      "-C",
+      "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/armeabi-v7a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/bin/ninja",
+    "-C",
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/armeabi-v7a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "loader_64::@6890427a1f51a3e7e1df": {
+      "artifactName": "loader_64",
+      "abi": "armeabi-v7a",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/armeabi-v7a/loader/libloader.so",
+      "runtimeFiles": []
+    },
+    "proot::@6890427a1f51a3e7e1df": {
+      "artifactName": "proot",
+      "abi": "armeabi-v7a",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/build/intermediates/cxx/RelWithDebInfo/141i2t1u/obj/armeabi-v7a/libproot.so",
+      "runtimeFiles": []
+    },
+    "cli_obj::@6890427a1f51a3e7e1df": {
+      "artifactName": "cli_obj",
+      "abi": "armeabi-v7a",
+      "runtimeFiles": []
+    }
+  }
+}

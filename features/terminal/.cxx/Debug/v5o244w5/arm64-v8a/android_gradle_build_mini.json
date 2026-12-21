@@ -1,0 +1,27 @@
+{
+  "buildFiles": [
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/bin/ninja",
+      "-C",
+      "/sdcard/Download/dev/azterm/projeto/features/terminal/.cxx/Debug/v5o244w5/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/bin/ninja",
+    "-C",
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/.cxx/Debug/v5o244w5/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "scene_kernel::@6890427a1f51a3e7e1df": {
+      "artifactName": "scene_kernel",
+      "abi": "arm64-v8a",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/build/intermediates/cxx/Debug/v5o244w5/obj/arm64-v8a/libscene_kernel.so",
+      "runtimeFiles": []
+    }
+  }
+}

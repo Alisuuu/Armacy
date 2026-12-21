@@ -1,0 +1,44 @@
+{
+  "buildFiles": [
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/usr/local/bin/ninja",
+      "-C",
+      "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/usr/local/bin/ninja",
+    "-C",
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "loader_-m32::@6890427a1f51a3e7e1df": {
+      "artifactName": "loader_-m32",
+      "abi": "x86_64",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/loader/libloader32.so",
+      "runtimeFiles": []
+    },
+    "loader_64::@6890427a1f51a3e7e1df": {
+      "artifactName": "loader_64",
+      "abi": "x86_64",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/loader/libloader.so",
+      "runtimeFiles": []
+    },
+    "proot::@6890427a1f51a3e7e1df": {
+      "artifactName": "proot",
+      "abi": "x86_64",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/build/intermediates/cxx/RelWithDebInfo/4b6h3o61/obj/x86_64/libproot.so",
+      "runtimeFiles": []
+    },
+    "cli_obj::@6890427a1f51a3e7e1df": {
+      "artifactName": "cli_obj",
+      "abi": "x86_64",
+      "runtimeFiles": []
+    }
+  }
+}

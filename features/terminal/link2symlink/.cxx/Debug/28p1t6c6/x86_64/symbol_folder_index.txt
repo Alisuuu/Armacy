@@ -1,0 +1,1 @@
+/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/build/intermediates/cxx/Debug/28p1t6c6/obj/x86_64

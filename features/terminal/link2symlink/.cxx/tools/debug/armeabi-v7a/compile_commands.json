@@ -1,0 +1,7 @@
+[
+{
+  "directory": "/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/.cxx/Debug/28p1t6c6/armeabi-v7a",
+  "command": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dlink2symlink_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -ffile-prefix-map=/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/src/main/cpp=. -ffile-prefix-map=/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/.cxx/Debug/28p1t6c6/armeabi-v7a=. -g0 -fno-ident -fno-exceptions -fno-rtti -Oz -DNDEBUG -o CMakeFiles/link2symlink.dir/link2symlink.cpp.o -c /sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/src/main/cpp/link2symlink.cpp",
+  "file": "/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/src/main/cpp/link2symlink.cpp"
+}
+]

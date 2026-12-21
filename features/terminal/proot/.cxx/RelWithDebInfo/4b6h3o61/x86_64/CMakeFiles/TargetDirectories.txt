@@ -1,0 +1,10 @@
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/cli_obj.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/loader_64.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/loader_-m32.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/proot.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/edit_cache.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/rebuild_cache.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/list_install_components.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/install.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/install/local.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/x86_64/CMakeFiles/install/strip.dir

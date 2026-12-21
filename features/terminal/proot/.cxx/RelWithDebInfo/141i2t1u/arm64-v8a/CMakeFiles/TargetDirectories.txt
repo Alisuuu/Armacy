@@ -1,0 +1,10 @@
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/cli_obj.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/loader_64.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/loader_-m32.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/proot.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/edit_cache.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/rebuild_cache.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/list_install_components.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/install.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/install/local.dir
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/141i2t1u/arm64-v8a/CMakeFiles/install/strip.dir

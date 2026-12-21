@@ -1,0 +1,27 @@
+{
+  "buildFiles": [
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/usr/local/bin/ninja",
+      "-C",
+      "/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/.cxx/Debug/28p1t6c6/x86",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/usr/local/bin/ninja",
+    "-C",
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/.cxx/Debug/28p1t6c6/x86",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "link2symlink::@6890427a1f51a3e7e1df": {
+      "artifactName": "link2symlink",
+      "abi": "x86",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/build/intermediates/cxx/Debug/28p1t6c6/obj/x86/liblink2symlink.so",
+      "runtimeFiles": []
+    }
+  }
+}

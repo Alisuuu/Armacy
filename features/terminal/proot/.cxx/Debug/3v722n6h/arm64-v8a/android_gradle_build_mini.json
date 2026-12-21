@@ -1,0 +1,44 @@
+{
+  "buildFiles": [
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/usr/local/bin/ninja",
+      "-C",
+      "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/usr/local/bin/ninja",
+    "-C",
+    "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "loader_-m32::@6890427a1f51a3e7e1df": {
+      "artifactName": "loader_-m32",
+      "abi": "arm64-v8a",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/arm64-v8a/loader/libloader32.so",
+      "runtimeFiles": []
+    },
+    "loader_64::@6890427a1f51a3e7e1df": {
+      "artifactName": "loader_64",
+      "abi": "arm64-v8a",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/arm64-v8a/loader/libloader.so",
+      "runtimeFiles": []
+    },
+    "proot::@6890427a1f51a3e7e1df": {
+      "artifactName": "proot",
+      "abi": "arm64-v8a",
+      "output": "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/build/intermediates/cxx/Debug/3v722n6h/obj/arm64-v8a/libproot.so",
+      "runtimeFiles": []
+    },
+    "cli_obj::@6890427a1f51a3e7e1df": {
+      "artifactName": "cli_obj",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    }
+  }
+}

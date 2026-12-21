@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+
+    <!-- Anel aberto no topo (estilo power_settings_new) -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M440,142.4A340,340 0 1 0 520,142.4L520,228.2A255,255 0 1 1 440,228.2Z" />
+
+    <!-- Haste até o centro, ponta inferior arredondada (cap) -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M440,142L520,142L520,460A40,40 0 0 1 480,500A40,40 0 0 1 440,460Z" />
+</vector>

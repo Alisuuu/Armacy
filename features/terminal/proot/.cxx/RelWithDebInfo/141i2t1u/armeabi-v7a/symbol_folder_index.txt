@@ -1,0 +1,1 @@
+/sdcard/Download/dev/azterm/projeto/features/terminal/proot/build/intermediates/cxx/RelWithDebInfo/141i2t1u/obj/armeabi-v7a

@@ -1,0 +1,88 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-RelWithDebInfo-4261dfd2f8873ed6a628.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3
+					]
+				}
+			],
+			"name" : "RelWithDebInfo",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "proot",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "cli_obj::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cli_obj-RelWithDebInfo-c5f503de8941b4a0522e.json",
+					"name" : "cli_obj",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "loader_-m32::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-loader_-m32-RelWithDebInfo-42116cd393227a16dd6a.json",
+					"name" : "loader_-m32",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "loader_64::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-loader_64-RelWithDebInfo-02cc699b2eb30cdd2707.json",
+					"name" : "loader_64",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "proot::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-proot-RelWithDebInfo-182fcfd88b5feb8ff08d.json",
+					"name" : "proot",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/arm64-v8a",
+		"source" : "/sdcard/Download/dev/azterm/projeto/features/terminal/proot/src/main/cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}
