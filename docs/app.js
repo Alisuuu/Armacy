@@ -2,35 +2,35 @@ const MODULES = {
   terminal: {
     img: 'assets/showcase-terminal.png',
     alt: 'Armacy Ubuntu proot zsh shell with Omarchy Waybar',
-    badge: '[0:term]',
+    badge: '0:term',
     title: 'Full Ubuntu proot shell with Omarchy Waybar',
     desc: 'Run standard Linux CLI tools, zsh, Node.js, Python, and Git inside an isolated arm64 sandbox without root. Custom wallpapers, opacity, blur, and Termux extra-keys work together seamlessly.',
     points: [
       'Multi-session tabs with persistent background processes',
-      'Full hardware keyboard shortcuts & mouse support',
-      'Dynamic border radius & translucency from Omarchy themes',
+      'Full hardware keyboard shortcuts and mouse support',
+      'Dynamic border radius and translucency from Omarchy themes',
     ],
   },
   tiling: {
     img: 'assets/showcase-tiling.png',
     alt: 'Armacy tiling window system launcher',
-    badge: '[+tile]',
+    badge: '+tile',
     title: 'Hyprland-inspired window tiling on Android',
     desc: 'Tap +tile in the Waybar to open the tiling launcher. Tile Terminal, Files, Editor, Build, and Design side-by-side or stacked, just like a desktop tiling window manager.',
     points: [
       'Tile any workspace module next to your shell',
       'Live split ratios and quick pane switching',
-      'Single-row Waybar & desktop gaps in landscape mode',
+      'Single-row Waybar and desktop gaps in landscape mode',
     ],
   },
   home: {
     img: 'assets/showcase-home.png',
     alt: 'Armacy workspace home with GitHub Trending widget',
-    badge: '[1:home]',
+    badge: '1:home',
     title: 'Projects, app shortcuts & live OWL widgets',
     desc: 'Manage detected Android and Linux projects, launch pinned apps, and pin live interactive OWL widgets like GitHub Trending directly onto your home workspace.',
     points: [
-      'Auto-detects project roots & Gradle modules',
+      'Auto-detects project roots and Gradle modules',
       'Interactive OWL widget runtime from OmaLauncher',
       'Refresh, edit, or remove widgets in one tap',
     ],
@@ -38,7 +38,7 @@ const MODULES = {
   widgetsStore: {
     img: 'assets/showcase-widgets-store.png',
     alt: 'Armacy Widgets Store with 545+ OWL widgets',
-    badge: '[widgets store]',
+    badge: 'Widgets Store',
     title: '545+ community OWL widgets & mini-apps',
     desc: 'Search and install hundreds of interactive widgets and OWL mini-apps—clocks, weather boards, media players, dev monitors, and games—without leaving Armacy.',
     points: [
@@ -50,11 +50,11 @@ const MODULES = {
   apps: {
     img: 'assets/showcase-apps.png',
     alt: 'Armacy Apps launcher with linux commands, ollama, and omagit',
-    badge: '[6:apps]',
+    badge: '6:apps',
     title: 'TUI & X11/GUI application launcher',
     desc: 'Pin your favorite terminal utilities (ollama, omagit, linux commands) or Linux GUI/X11 apps into a fast searchable launcher.',
     points: [
-      'Custom TUI & GUI app entries with icon & exec command',
+      'Custom TUI and GUI app entries with icon and exec command',
       'Tap to launch in a dedicated session, hold to configure',
       'Built-in X11/VNC display integration for Linux GUI apps',
     ],
@@ -62,11 +62,11 @@ const MODULES = {
   terminalStore: {
     img: 'assets/showcase-terminal-store.png',
     alt: 'Armacy Terminal Store for apt CLI packages',
-    badge: '[terminal store]',
+    badge: 'Terminal Store',
     title: 'One-tap Ubuntu apt package store',
     desc: 'Discover, search, and install essential Linux CLI/TUI tools like btop++, htop, ncdu, fastfetch, ranger, and Midnight Commander directly from the UI.',
     points: [
-      'Direct apt search & one-tap package installation',
+      'Direct apt search and one-tap package installation',
       'Curated sys, files, edit, dev, and web categories',
       'Zero manual typing required to bootstrap your Linux box',
     ],
@@ -74,35 +74,47 @@ const MODULES = {
   themesPage: {
     img: 'assets/showcase-themes-page.png',
     alt: 'Armacy Theme Studio with live preview, wallpapers, opacity and blur',
-    badge: '[theme studio]',
+    badge: 'Theme Studio',
     title: 'Live Theme Studio with wallpaper, opacity & blur',
     desc: 'Preview terminal colors in real time, pick bundled theme wallpapers or any image from your device gallery, and tune background opacity and wallpaper blur.',
     points: [
-      'Supports Omarchy colors.toml, alacritty, kitty & ghostty',
-      'Reads hyprland.conf rounding & border_size tokens',
+      'Supports Omarchy colors.toml, alacritty, kitty, and ghostty',
+      'Reads hyprland.conf rounding and border_size tokens',
       'Writes ~/.config/omarchy/current/ symlinks for Linux CLI',
     ],
   },
   omarchyStore: {
     img: 'assets/showcase-store.png',
     alt: 'Omarchy Theme Store inside Armacy',
-    badge: '[omarchy store]',
+    badge: 'Omarchy Store',
     title: 'Browse & install Omarchy themes from GitHub',
     desc: 'Explore the curated Omarchy theme marketplace inside Armacy or paste any GitHub theme URL to download its palette, terminal config, and wallpapers automatically.',
     points: [
-      'Paginated marketplace with color swatches & previews',
-      'Instant theme switching via OMARCHY // STYLE',
+      'Paginated marketplace with color swatches and previews',
+      'Instant theme switching via quick switcher',
       'Per-theme wallpaper carousel support',
+    ],
+  },
+  themesQuick: {
+    img: 'assets/showcase-themes.png',
+    alt: 'Omarchy quick theme and wallpaper switcher',
+    badge: 'Quick Switcher',
+    title: 'Instant theme and wallpaper switcher',
+    desc: 'Open the style switcher from the Waybar at any time to filter installed themes, swap wallpapers, or jump into Theme Studio.',
+    points: [
+      'Shows live palette swatches and wallpaper counts',
+      'Instant apply without restarting terminal sessions',
+      'Keyboard-friendly filtering',
     ],
   },
   clock: {
     img: 'assets/showcase-clock.png',
     alt: 'Waybar clock popup with calendar and Linux notifications',
-    badge: '[clock & notify]',
+    badge: 'Clock & Notify',
     title: 'Waybar clock, calendar & Linux notify-send',
     desc: 'Tap the Waybar clock to open the Omarchy calendar and two-tab notification center. Linux notify-send calls are bridged straight from proot via UrlBridge.',
     points: [
-      'Real-time Gradle build status & process alerts',
+      'Real-time Gradle build status and process alerts',
       'Full Linux notify-send bridge from Ubuntu shell',
       'Interactive monthly calendar navigation',
     ],
@@ -110,35 +122,35 @@ const MODULES = {
   files: {
     img: 'assets/showcase-files.png',
     alt: 'Armacy File Explorer with quick path chips and servers',
-    badge: '[2:files]',
+    badge: '2:files',
     title: 'File explorer, ZIP backup & local servers',
     desc: 'Jump between sdcard, project roots, Linux /, and ~/.config with one tap. Start Node :3000 or Python HTTP :8080 servers, compress folders to ZIP, or open files in the editor.',
     points: [
-      'One-tap > cd here and folder ZIP backups',
-      'Context menu for Python, Bash, Node.js & HTML WebView',
-      'Quick path chips for Android & Ubuntu filesystems',
+      'One-tap cd here and folder ZIP backups',
+      'Context menu for Python, Bash, Node.js, and HTML WebView',
+      'Quick path chips for Android and Ubuntu filesystems',
     ],
   },
   build: {
     img: 'assets/showcase-build.png',
     alt: 'Armacy Android Gradle Build Studio',
-    badge: '[4:build]',
+    badge: '4:build',
     title: 'Compile, sign & inspect Android APKs on device',
     desc: 'Create new Android projects from templates, run Debug/Release/AAB builds, monitor Gradle cache storage, and stream real-time compilation logs.',
     points: [
       'Create, backup (ZIP), and restore Android projects',
-      'Automatic Gradle cache budget & cleaner (2.50 GB cap)',
-      'Instant APK install & AI error diagnostics',
+      'Automatic Gradle cache budget and cleaner',
+      'Instant APK install and AI error diagnostics',
     ],
   },
   design: {
     img: 'assets/showcase-design.png',
     alt: 'Armacy Design Studio for Android XML layouts',
-    badge: '[5:design]',
+    badge: '5:design',
     title: 'Android XML layout preview & property inspector',
     desc: 'Switch between visual Design preview, XML source code, and live component tree/property inspector without leaving your mobile workstation.',
     points: [
-      'Interactive component tree & attribute editor',
+      'Interactive component tree and attribute editor',
       'Live XML preview with auto-reload on file changes',
       'Edit properties and write clean XML back to disk',
     ],
@@ -146,30 +158,30 @@ const MODULES = {
   devtools: {
     img: 'assets/showcase-devtools.png',
     alt: 'Armacy DevTools with sysmon, skills, and 15 AI agents',
-    badge: '[8:devtools]',
+    badge: '8:devtools',
     title: 'System monitor, SDK toolchain & 15 AI agents',
     desc: 'Monitor ARM64 CPU, RAM, and storage in real time, configure JDK/Android SDK/NDK/CMake, create AI skills, and launch 15 integrated coding agents like OpenCode and Claude.',
     points: [
-      'Real-time Linux sysmon + Gradle storage telemetry',
-      'One-tap SDK, NDK, CMake & ADB setup',
-      '15 coding agents & 16 pre-built skills ready to run',
+      'Real-time Linux sysmon and Gradle storage telemetry',
+      'One-tap SDK, NDK, CMake, and ADB setup',
+      '15 coding agents and 16 pre-built skills ready to run',
     ],
   },
   settings: {
     img: 'assets/showcase-settings.png',
     alt: 'Armacy Settings with full workspace ZIP backup',
-    badge: '[settings]',
+    badge: 'Settings',
     title: 'Full workspace export & import (ZIP)',
     desc: 'Back up your entire Armacy setup—settings, Omarchy themes, OWL widgets, apps, skills, zsh config, and projects—into a single portable ZIP archive.',
     points: [
-      'One-tap full workspace ZIP export & restore',
-      'Pure black AMOLED & Material You theme modes',
-      'Customizable keybindings & Termux extra-keys',
+      'One-tap full workspace ZIP export and restore',
+      'Pure black AMOLED and Material You theme modes',
+      'Customizable keybindings and Termux extra-keys',
     ],
   },
 };
 
-const tabs = document.querySelectorAll('.mod-tab');
+const tabs = document.querySelectorAll('.exp-tab');
 const imgEl = document.getElementById('stage-img');
 const badgeEl = document.getElementById('stage-badge');
 const titleEl = document.getElementById('stage-title');
