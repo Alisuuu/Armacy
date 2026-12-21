@@ -126,11 +126,7 @@ fun GuiAppsPanel(
     var owlStoreAppsMode by remember { mutableStateOf(false) }
     val storeWidgets = remember { mutableStateListOf<StoreWidgetEntry>() }
     val storeOwlApps = remember { mutableStateListOf<StoreWidgetEntry>() }
-    var runningOwlAppFile: File?
-        get() = WorkspaceState.activeOwlAppFile
-        set(value) {
-            WorkspaceState.activeOwlAppFile = value
-        }
+
     var isLoadingWidgets by remember { mutableStateOf(false) }
     var widgetStoreError by remember { mutableStateOf<String?>(null) }
     var widgetSearchQuery by remember { mutableStateOf("") }
@@ -202,7 +198,7 @@ fun GuiAppsPanel(
 
     fun launchItem(item: LauncherAppItem) {
         if (item.type == "owl" && item.sourceFile != null) {
-            runningOwlAppFile = item.sourceFile
+            WorkspaceState.activeOwlAppFile = item.sourceFile
             return
         }
         val cleanCmd = item.exec.trim()
@@ -260,10 +256,10 @@ fun GuiAppsPanel(
         }
     }
 
-    if (runningOwlAppFile != null) {
+    if (WorkspaceState.activeOwlAppFile != null) {
         OwlAppInlineContent(
-            owlFile = runningOwlAppFile!!,
-            onDismiss = { runningOwlAppFile = null },
+            owlFile = WorkspaceState.activeOwlAppFile!!,
+            onDismiss = { WorkspaceState.activeOwlAppFile = null },
         )
         return
     }
@@ -328,7 +324,7 @@ fun GuiAppsPanel(
                             onClick = {
                                 val f = WidgetStore.installedAppFileFor(modalW)
                                 previewModalWidget = null
-                                runningOwlAppFile = f
+                                WorkspaceState.activeOwlAppFile = f
                             }
                         ) {
                             Text("run")
@@ -875,7 +871,7 @@ fun GuiAppsPanel(
                             ) {
                             if (installed && owlStoreAppsMode) {
                                 Surface(
-                                    onClick = { runningOwlAppFile = WidgetStore.installedAppFileFor(entry) },
+                                    onClick = { WorkspaceState.activeOwlAppFile = WidgetStore.installedAppFileFor(entry) },
                                     shape = OmarchyTokens.TagShape,
                                     color = OmarchyTokens.PanelBg,
                                     border = BorderStroke(1.dp, OmarchyTokens.Cyan.copy(alpha = 0.5f)),

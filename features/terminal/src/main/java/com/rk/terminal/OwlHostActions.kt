@@ -72,7 +72,7 @@ internal fun executeOwlAction(
         "terminal" -> {
             val existingTerm = TilingManager.windows.firstOrNull { it.mode == WorkspaceMode.TERMINAL }
             if (existingTerm != null && TilingManager.windows.size > 1) {
-                TilingManager.activeId = existingTerm.id
+                TilingManager.focusedId = existingTerm.id
                 WorkspaceState.currentMode = WorkspaceMode.TERMINAL
             } else {
                 onDismissRunner?.invoke()
