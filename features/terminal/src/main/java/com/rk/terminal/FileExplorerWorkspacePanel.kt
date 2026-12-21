@@ -560,8 +560,8 @@ fun FileExplorerWorkspacePanel(
                         onShowDetails = { targetFile -> fileDetails = targetFile },
                         onRunScript = { title, cmd, targetDir ->
                             onRunInTerminal("cd \"$targetDir\" && $cmd\n")
-                            if (!cmd.contains("DISPLAY=:1")) {
-                                WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+                            if (!cmd.contains("DISPLAY=:1") && !WorkspaceState.showX11Display) {
+                                TilingManager.focusOrOpenSingle(WorkspaceMode.TERMINAL)
                             }
                         },
                         onZipItem = { targetFile ->

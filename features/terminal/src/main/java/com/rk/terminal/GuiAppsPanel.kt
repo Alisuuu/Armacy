@@ -256,6 +256,14 @@ fun GuiAppsPanel(
         }
     }
 
+    if (WorkspaceState.showX11Display) {
+        NativeDisplayView(
+            onClose = { WorkspaceState.showX11Display = false },
+            modifier = Modifier.fillMaxSize(),
+        )
+        return
+    }
+
     if (WorkspaceState.activeOwlAppFile != null) {
         OwlAppInlineContent(
             owlFile = WorkspaceState.activeOwlAppFile!!,
@@ -584,6 +592,22 @@ fun GuiAppsPanel(
                     }
 
                     Spacer(modifier = Modifier.weight(1f))
+
+                    Surface(
+                        onClick = { WorkspaceState.showX11Display = true },
+                        shape = OmarchyTokens.TagShape,
+                        color = OmarchyTokens.PanelBg,
+                        border = BorderStroke(1.dp, OmarchyTokens.Cyan.copy(alpha = 0.5f)),
+                    ) {
+                        Text(
+                            text = "x11",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OmarchyTokens.Cyan,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        )
+                    }
 
                     Surface(
                         onClick = { showNewAppDialog = true },

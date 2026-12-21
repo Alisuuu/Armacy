@@ -251,7 +251,10 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                                         FileExplorerWorkspacePanel(
                                             terminalActivity = terminalActivity,
                                             scope = scope,
-                                            onRunInTerminal = { cmd -> terminalView.get()?.mTermSession?.write(cmd) },
+                                            onRunInTerminal = { cmd ->
+                                                val s = terminalView.get()?.mTermSession
+                                                if (s != null) s.write(cmd) else WorkspaceState.pendingTerminalCommand = cmd
+                                            },
                                         )
                                     }
                                     WorkspaceMode.EDITOR -> {
@@ -270,7 +273,10 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                                         BuildWorkspacePanel(
                                             terminalActivity = terminalActivity,
                                             scope = scope,
-                                            onRunInTerminal = { cmd -> terminalView.get()?.mTermSession?.write(cmd) },
+                                            onRunInTerminal = { cmd ->
+                                                val s = terminalView.get()?.mTermSession
+                                                if (s != null) s.write(cmd) else WorkspaceState.pendingTerminalCommand = cmd
+                                            },
                                         )
                                     }
                                     WorkspaceMode.DESIGN -> {
@@ -290,7 +296,10 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                                         DevToolsPanel(
                                             terminalActivity = terminalActivity,
                                             scope = scope,
-                                            onRunInTerminal = { cmd -> terminalView.get()?.mTermSession?.write(cmd) },
+                                            onRunInTerminal = { cmd ->
+                                                val s = terminalView.get()?.mTermSession
+                                                if (s != null) s.write(cmd) else WorkspaceState.pendingTerminalCommand = cmd
+                                            },
                                         )
                                     }
                                     WorkspaceMode.HOME -> Unit

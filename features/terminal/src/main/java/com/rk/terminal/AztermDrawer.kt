@@ -1028,10 +1028,15 @@ internal fun FileExplorerItemRow(
                 Surface(
                     onClick = {
                         val cmd =
-                            "if command -v love >/dev/null 2>&1; then " +
-                                "DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 & " +
-                                "else apt update && apt install -y love && DISPLAY=:1 love \"$loveTarget\"; fi"
-                        WorkspaceState.currentMode = WorkspaceMode.GUI
+                            "if command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1; then " +
+                                "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                "sleep 1; DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null & " +
+                                "else apt update && apt install -y love tigervnc-standalone-server && " +
+                                "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                "sleep 1; DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null & fi"
+                        WorkspaceState.activeOwlAppFile = null
+                        WorkspaceState.showX11Display = true
+                        TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
                         onRunScript("LÖVE2D: ${file.name}", cmd, file.parent ?: file.absolutePath)
                     },
                     shape = OmarchyTokens.TagShape,
@@ -1138,10 +1143,15 @@ internal fun FileExplorerItemRow(
                                 onClick = {
                                     showMenu = false
                                     val cmd =
-                                        "if command -v love >/dev/null 2>&1; then " +
-                                            "DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 & " +
-                                            "else apt update && apt install -y love && DISPLAY=:1 love \"${file.absolutePath}\"; fi"
-                                    WorkspaceState.currentMode = WorkspaceMode.GUI
+                                        "if command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1; then " +
+                                            "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                            "sleep 1; DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null & " +
+                                            "else apt update && apt install -y love tigervnc-standalone-server && " +
+                                            "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                            "sleep 1; DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null & fi"
+                                    WorkspaceState.activeOwlAppFile = null
+                                    WorkspaceState.showX11Display = true
+                                    TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
                                     onRunScript("LÖVE2D: ${file.name}", cmd, file.absolutePath)
                                 },
                             )

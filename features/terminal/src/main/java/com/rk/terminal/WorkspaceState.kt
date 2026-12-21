@@ -56,6 +56,7 @@ object WorkspaceState {
     var splitRatio by mutableFloatStateOf(0.5f) // 0.3f, 0.5f, 0.7f
     var splitTargetMode by mutableStateOf(WorkspaceMode.EDITOR)
     var activeOwlAppFile by mutableStateOf<File?>(null)
+    var showX11Display by mutableStateOf(false)
     var pendingTerminalCommand by mutableStateOf<String?>(null)
 
     var activeProjectDir by mutableStateOf<String>("/sdcard/Download/dev/azterm/projeto")
