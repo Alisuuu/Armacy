@@ -1027,19 +1027,39 @@ internal fun FileExplorerItemRow(
             if (loveTarget != null) {
                 Surface(
                     onClick = {
-                        val cmd =
-                            "mkdir -p /tmp/xdg; chmod 700 /tmp/xdg; " +
-                                "export XDG_RUNTIME_DIR=/tmp/xdg SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3; " +
-                                "if command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1); then " +
-                                "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
-                                "sleep 1; DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null & " +
-                                "else apt update && apt install -y love tigervnc-standalone-server libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
-                                "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
-                                "sleep 1; DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null & fi"
-                        WorkspaceState.activeOwlAppFile = null
-                        WorkspaceState.showX11Display = true
-                        TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
-                        onRunScript("LÖVE2D: ${file.name}", cmd, file.parent ?: file.absolutePath)
+                        coroutineScope.launch {
+                            val hasLoveAndVnc =
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    com.rk.exec.ShellUtils.runUbuntu(
+                                        "/bin/bash",
+                                        "-c",
+                                        "command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1)",
+                                        timeoutSeconds = 5,
+                                    ).exitCode == 0
+                                }
+                            val env =
+                                "mkdir -p /tmp/xdg; chmod 700 /tmp/xdg; " +
+                                    "export XDG_RUNTIME_DIR=/tmp/xdg SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3; "
+                            if (hasLoveAndVnc) {
+                                val cmd =
+                                    env +
+                                        "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                        "sleep 1; DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null &"
+                                WorkspaceState.activeOwlAppFile = null
+                                WorkspaceState.showX11Display = true
+                                TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
+                                onRunScript("LÖVE2D: ${file.name}", cmd, file.parent ?: file.absolutePath)
+                            } else {
+                                val cmd =
+                                    env +
+                                        "apt update && apt install -y love tigervnc-standalone-server libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
+                                        "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &) && " +
+                                        "sleep 1 && DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null &"
+                                WorkspaceState.showX11Display = false
+                                TilingManager.focusOrOpenSingle(WorkspaceMode.TERMINAL)
+                                onRunScript("LÖVE2D Setup: ${file.name}", cmd, file.parent ?: file.absolutePath)
+                            }
+                        }
                     },
                     shape = OmarchyTokens.TagShape,
                     color = OmarchyTokens.PanelBg,
@@ -1144,19 +1164,39 @@ internal fun FileExplorerItemRow(
                                 },
                                 onClick = {
                                     showMenu = false
-                                    val cmd =
-                                        "mkdir -p /tmp/xdg; chmod 700 /tmp/xdg; " +
-                                            "export XDG_RUNTIME_DIR=/tmp/xdg SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3; " +
-                                            "if command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1); then " +
-                                            "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
-                                            "sleep 1; DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null & " +
-                                            "else apt update && apt install -y love tigervnc-standalone-server libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
-                                            "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
-                                            "sleep 1; DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null & fi"
-                                    WorkspaceState.activeOwlAppFile = null
-                                    WorkspaceState.showX11Display = true
-                                    TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
-                                    onRunScript("LÖVE2D: ${file.name}", cmd, file.absolutePath)
+                                    coroutineScope.launch {
+                                        val hasLoveAndVnc =
+                                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                com.rk.exec.ShellUtils.runUbuntu(
+                                                    "/bin/bash",
+                                                    "-c",
+                                                    "command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1)",
+                                                    timeoutSeconds = 5,
+                                                ).exitCode == 0
+                                            }
+                                        val env =
+                                            "mkdir -p /tmp/xdg; chmod 700 /tmp/xdg; " +
+                                                "export XDG_RUNTIME_DIR=/tmp/xdg SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3; "
+                                        if (hasLoveAndVnc) {
+                                            val cmd =
+                                                env +
+                                                    "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
+                                                    "sleep 1; DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null &"
+                                            WorkspaceState.activeOwlAppFile = null
+                                            WorkspaceState.showX11Display = true
+                                            TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
+                                            onRunScript("LÖVE2D: ${file.name}", cmd, file.absolutePath)
+                                        } else {
+                                            val cmd =
+                                                env +
+                                                    "apt update && apt install -y love tigervnc-standalone-server libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
+                                                    "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &) && " +
+                                                    "sleep 1 && DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null &"
+                                            WorkspaceState.showX11Display = false
+                                            TilingManager.focusOrOpenSingle(WorkspaceMode.TERMINAL)
+                                            onRunScript("LÖVE2D Setup: ${file.name}", cmd, file.absolutePath)
+                                        }
+                                    }
                                 },
                             )
                         }

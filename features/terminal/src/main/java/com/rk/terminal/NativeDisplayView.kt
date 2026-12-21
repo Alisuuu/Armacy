@@ -109,6 +109,7 @@ fun NativeDisplayView(
 
     DisposableEffect(host, port) {
         var activeConn: Closeable? = null
+        var triedAutoStart = false
         val job =
             scope.launch(Dispatchers.IO) {
                 while (isActive) {
@@ -256,18 +257,38 @@ fun NativeDisplayView(
                             delay(33)
                         }
                     } catch (e: Exception) {
-                        val logTail =
+                        if (!triedAutoStart) {
+                            triedAutoStart = true
+                            withContext(Dispatchers.Main) {
+                                outStream = null
+                                statusMsg = "Iniciando Xvnc :1..."
+                            }
                             runCatching {
-                                val f =
-                                    File(sandboxDir(), "tmp/x11vnc.log").takeIf { it.isFile }
-                                        ?: File(sandboxDir(), "tmp/xvfb.log")
-                                if (f.isFile) f.readLines().takeLast(2).joinToString(" | ") else ""
-                            }.getOrDefault("")
-                        withContext(Dispatchers.Main) {
-                            outStream = null
-                            statusMsg = "${e.javaClass.simpleName}: ${e.message ?: ""} ${if (logTail.isNotBlank()) "[$logTail]" else ""}"
+                                com.rk.exec.ShellUtils.runUbuntu(
+                                    "/bin/bash",
+                                    "-c",
+                                    "command -v Xvnc >/dev/null 2>&1 && (pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &)",
+                                    timeoutSeconds = 8,
+                                )
+                            }
+                            delay(1000)
+                        } else {
+                            val logTail =
+                                runCatching {
+                                    val f =
+                                        File(sandboxDir(), "tmp/xvnc.log").takeIf { it.isFile }
+                                            ?: File(sandboxDir(), "tmp/x11vnc.log").takeIf { it.isFile }
+                                            ?: File(sandboxDir(), "tmp/xvfb.log")
+                                    if (f.isFile) f.readLines().takeLast(2).joinToString(" | ") else ""
+                                }.getOrDefault("")
+                            withContext(Dispatchers.Main) {
+                                outStream = null
+                                statusMsg =
+                                    if (logTail.isNotBlank()) "$logTail"
+                                    else "Aguardando Xvnc :1 (porta $port)..."
+                            }
+                            delay(1500)
                         }
-                        delay(1500)
                     } finally {
                         runCatching { activeConn?.close() }
                     }
