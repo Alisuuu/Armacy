@@ -20,6 +20,7 @@ app "Ollama Studio (Armacy)" {
   state tab = "models"
   let pullField = pullName
   let promptField = promptTxt
+  let firstModel = len(models ?? []) > 0 ? models[0].name : ""
 
   source ollamaBin = cmd("command -v ollama >/dev/null 2>&1 && ollama --version 2>/dev/null | head -n1 || echo missing") every 8s
   source server = cmd("curl -fsS --max-time 2 http://127.0.0.1:11434/api/version 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get(\"version\",\"running\"))' 2>/dev/null || echo stopped") every 4s
@@ -135,14 +136,14 @@ except Exception:
     }
 
     if tab == "chat" {
-      Text { text: "inline prompt (${activeModel != '' ? activeModel : ((models ?? [])[0].name ?? 'none')})"; style: title }
+      Text { text: "inline prompt (${activeModel != '' ? activeModel : (firstModel != '' ? firstModel : 'none')})"; style: title }
       Input { placeholder: "Ask anything or paste code..."; text: promptField; onChange: promptTxt = value; onSubmit: promptTxt = value }
       Row { gap: 8
         Button {
           text: "send"
           color: accent
           onTap: {
-            let mdl = activeModel != "" ? activeModel : ((models ?? [])[0].name ?? "")
+            mdl = activeModel != "" ? activeModel : firstModel
             if mdl != "" && trim(promptTxt) != "" {
               run("""python3 -c '
 import json, urllib.request, os

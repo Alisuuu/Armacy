@@ -127,8 +127,8 @@ with open(os.path.expanduser("~/.cache/armacy-runner-out.txt"), "w") as outf:
               Button {
                 text: "terminal"
                 onTap: {
-                  let pyBin = activeVenv == "system" ? "python3" : "~/.venvs/${activeVenv}/bin/python"
-                  let runner = f.ext == ".py" ? pyBin : f.ext == ".js" || f.ext == ".mjs" ? "node" : f.ext == ".lua" ? "$(command -v luajit || command -v lua5.4 || command -v lua)" : f.ext == ".go" ? "go run" : "bash"
+                  pyBin = activeVenv == "system" ? "python3" : "~/.venvs/${activeVenv}/bin/python"
+                  runner = f.ext == ".py" ? pyBin : f.ext == ".js" || f.ext == ".mjs" ? "node" : f.ext == ".lua" ? "$(command -v luajit || command -v lua5.4 || command -v lua)" : f.ext == ".go" ? "go run" : "bash"
                   terminal("cd ${sh(dirPath)} && ${runner} ${sh(f.path)} ${trim(cliArgs)}", f.name)
                 }
               }
