@@ -22,17 +22,19 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   min-height: 100dvh;
   line-height: 1.58;
   background: var(--bg);
-  overflow-x: hidden;
+  overflow-x: clip;
+  padding-top: 3.2rem;
   position: relative;
 }
 
@@ -65,10 +67,12 @@ code {
 
 /* Tmux / Waybar TUI Header */
 .tui-bar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 50;
-  background: rgba(7, 8, 11, 0.92);
+  background: rgba(7, 8, 11, 0.94);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-hi);
   font-family: var(--font-mono);
