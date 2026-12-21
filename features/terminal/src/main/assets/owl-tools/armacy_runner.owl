@@ -1,0 +1,162 @@
+app "Code Runner" {
+  meta { owl: 15; description: "Browse and execute Python, JavaScript/TypeScript, Lua, Bash, Go, and Rust files with args and venv support"; version: "1.0"; license: "MIT"; category: "dev" }
+  title: "code runner"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#11141C"/>
+    <polygon points="88,68 192,128 88,188" fill="#A6E3A1"/>
+  </svg>"""
+
+  state dirPath = "/sdcard/Download/dev"
+  state cliArgs = ""
+  state extFilter = "all"
+  state activeVenv = "system"
+  let dirField = dirPath
+  let argsField = cliArgs
+
+  source listing = cmd("""python3 -c '
+import json, os
+d = os.path.expanduser(${sh(trim(dirPath))})
+exts = {".py", ".js", ".mjs", ".ts", ".lua", ".sh", ".rb", ".go", ".rs", ".pl"}
+dirs, files = [], []
+if os.path.isdir(d):
+    for name in sorted(os.listdir(d)):
+        if name.startswith("."): continue
+        p = os.path.join(d, name)
+        if os.path.isdir(p):
+            dirs.append({"name": name, "path": p})
+        else:
+            ext = os.path.splitext(name)[1].lower()
+            if ext in exts:
+                files.append({"name": name, "path": p, "ext": ext, "size": os.path.getsize(p)})
+venvs = ["system"]
+vd = os.path.expanduser("~/.venvs")
+if os.path.isdir(vd):
+    for v in sorted(os.listdir(vd)):
+        if os.path.isfile(os.path.join(vd, v, "bin/python")):
+            venvs.append(v)
+print(json.dumps({"parent": os.path.dirname(d.rstrip("/")) or "/", "dirs": dirs[:25], "files": files[:60], "venvs": venvs}))
+'""") every 4s json
+
+  source runOut = cmd("cat ~/.cache/armacy-runner-out.txt 2>/dev/null || echo 'Pick any .py, .js, .lua, or .sh file to run.'") every 1s
+
+  Column {
+    scroll: true
+    padding: [12, 0]
+    gap: 14
+
+    Text { text: "code runner"; style: huge; bold: true }
+    Text { text: "run python, js, ts, lua, bash & more"; style: muted }
+
+    Row { gap: 6
+      Button { text: "dev"; onTap: dirPath = "/sdcard/Download/dev" }
+      Button { text: "downloads"; onTap: dirPath = "/sdcard/Download" }
+      Button { text: "home"; onTap: dirPath = "~" }
+      Button { text: "up"; onTap: dirPath = (listing ?? {}).parent ?? "/" }
+    }
+
+    Input { placeholder: "folder path"; text: dirField; onChange: dirPath = value; onSubmit: dirPath = value }
+    Input { placeholder: "optional CLI args (e.g. --port 8080)"; text: argsField; onChange: cliArgs = value; onSubmit: cliArgs = value }
+
+    Row { gap: 6
+      for ef in ["all", ".py", ".js", ".lua", ".sh"] key ef {
+        Button { text: ef; color: extFilter == ef ? accent : muted; onTap: extFilter = ef }
+      }
+    }
+
+    if len((listing ?? {}).venvs ?? []) > 1 {
+      Row { gap: 6; align: center
+        Text { text: "python:"; color: muted; style: small }
+        for v in (listing ?? {}).venvs ?? [] key v {
+          Button { text: v; color: activeVenv == v ? accent : muted; onTap: activeVenv = v }
+        }
+      }
+    }
+
+    if len((listing ?? {}).dirs ?? []) > 0 {
+      Text { text: "folders"; style: title }
+      Row { gap: 6
+        for dr in ((listing ?? {}).dirs ?? []).slice(0, 6) key dr.path {
+          Button { text: "${dr.name}/"; onTap: dirPath = dr.path }
+        }
+      }
+    }
+
+    Text { text: "runnable files (${len((listing ?? {}).files ?? [])})"; style: title }
+    Column { gap: 8
+      for f in ((listing ?? {}).files ?? []).filter(x => extFilter == "all" || x.ext == extFilter) key f.path {
+        Box {
+          radius: 10 * corners
+          background: surface
+          padding: 12
+          Column { gap: 8
+            Row { gap: 8; align: center
+              Text { text: f.name; bold: true; weight: 1 }
+              Text { text: f.ext; color: accent; style: small }
+            }
+            Row { gap: 6
+              Button {
+                text: "run inline"
+                color: accent
+                onTap: run("""python3 -c '
+import subprocess, time, os
+fp = ${sh(f.path)}
+ext = ${sh(f.ext)}
+args = ${sh(trim(cliArgs))}
+venv = ${sh(activeVenv)}
+py = "python3" if venv == "system" else os.path.expanduser(f"~/.venvs/{venv}/bin/python")
+runners = {
+    ".py": f"{py} {fp!r}",
+    ".js": f"node {fp!r}",
+    ".mjs": f"node {fp!r}",
+    ".ts": f"npx ts-node {fp!r}",
+    ".lua": f"$(command -v luajit || command -v lua5.4 || command -v lua) {fp!r}",
+    ".sh": f"bash {fp!r}",
+    ".rb": f"ruby {fp!r}",
+    ".go": f"go run {fp!r}",
+}
+cmd = runners.get(ext, f"bash {fp!r}") + (" " + args if args else "")
+t0 = time.time()
+p = subprocess.run(["bash", "-c", f"timeout 20 {cmd}"], capture_output=True, text=True, cwd=os.path.dirname(fp) or "/")
+dt = int((time.time() - t0) * 1000)
+out = f"[exit {p.returncode} · {dt}ms]\n" + (p.stdout or "") + ("\n[stderr]\n" + p.stderr if p.stderr else "")
+os.makedirs(os.path.expanduser("~/.cache"), exist_ok=True)
+with open(os.path.expanduser("~/.cache/armacy-runner-out.txt"), "w") as outf:
+    outf.write(out[:8000])
+'""")
+              }
+              Button {
+                text: "terminal"
+                onTap: {
+                  let pyBin = activeVenv == "system" ? "python3" : "~/.venvs/${activeVenv}/bin/python"
+                  let runner = f.ext == ".py" ? pyBin : f.ext == ".js" || f.ext == ".mjs" ? "node" : f.ext == ".lua" ? "$(command -v luajit || command -v lua5.4 || command -v lua)" : f.ext == ".go" ? "go run" : "bash"
+                  terminal("cd ${sh(dirPath)} && ${runner} ${sh(f.path)} ${trim(cliArgs)}", f.name)
+                }
+              }
+              Button {
+                text: "cat"
+                onTap: run("head -n 40 ${sh(f.path)} > ~/.cache/armacy-runner-out.txt 2>&1")
+              }
+            }
+          }
+        }
+      }
+      if len((listing ?? {}).files ?? []) == 0 {
+        Text { text: "no runnable files in ${dirPath}"; color: muted; style: small }
+      }
+    }
+
+    Text { text: "output"; style: title }
+    Box {
+      radius: 10 * corners
+      background: surface
+      padding: 12
+      Column { gap: 8
+        Row { gap: 8; align: center
+          Spacer { weight: 1 }
+          Button { text: "copy"; onTap: copy(runOut ?? "") }
+        }
+        Text { text: runOut ?? ""; style: small }
+      }
+    }
+  }
+}
