@@ -188,6 +188,10 @@ code {
   color: var(--cyan);
 }
 
+.label-mobile {
+  display: none;
+}
+
 .tui-clock {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -679,12 +683,17 @@ main {
 }
 
 .gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
   gap: 1rem;
+  padding-bottom: 0.65rem;
+  -webkit-overflow-scrolling: touch;
 }
 
 .screen-card {
+  flex: 0 0 210px;
+  scroll-snap-align: start;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 2px;
@@ -1014,8 +1023,13 @@ main {
 
   .credit-arrow,
   .tui-nav,
-  .footer-keys {
+  .footer-keys,
+  .label-desktop {
     display: none;
+  }
+
+  .label-mobile {
+    display: inline;
   }
 }
 
@@ -1071,9 +1085,8 @@ main {
     white-space: nowrap;
   }
 
-  .gallery-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem;
+  .screen-card {
+    flex: 0 0 165px;
   }
 }
 

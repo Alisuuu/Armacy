@@ -25,13 +25,13 @@ Ubuntu proot · Omarchy Themes & Waybar · Gradle Build Studio · Design Preview
 <div align="center">
 <table>
   <tr>
-    <td align="center"><img src="docs/assets/showcase-terminal.png" width="210" alt="Armacy Terminal with Omarchy Waybar" /><br /><sub><b>Ubuntu proot Shell</b> · Waybar + Wallpaper</sub></td>
-    <td align="center"><img src="docs/assets/showcase-themes.png" width="210" alt="Omarchy Theme & Wallpaper Switcher" /><br /><sub><b>Omarchy // Style</b> · Themes & Wallpapers</sub></td>
-    <td align="center"><img src="docs/assets/showcase-home.png" width="210" alt="Home Workspace & Widgets" /><br /><sub><b>Workspace Home</b> · Projects & Widgets</sub></td>
+    <td align="center"><img src="docs/assets/showcase-terminal.webp" width="210" alt="Armacy Terminal with Omarchy Waybar" /><br /><sub><b>Ubuntu proot Shell</b> · Waybar + Wallpaper</sub></td>
+    <td align="center"><img src="docs/assets/showcase-themes.webp" width="210" alt="Omarchy Theme & Wallpaper Switcher" /><br /><sub><b>Omarchy // Style</b> · Themes & Wallpapers</sub></td>
+    <td align="center"><img src="docs/assets/showcase-home.webp" width="210" alt="Home Workspace & Widgets" /><br /><sub><b>Workspace Home</b> · Projects & Widgets</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/assets/showcase-clock.png" width="210" alt="Omarchy Clock, Calendar & Notifications" /><br /><sub><b>Clock & Notifications</b> · Linux notify-send</sub></td>
-    <td align="center"><img src="docs/assets/showcase-build.png" width="210" alt="Android Gradle Build Studio" /><br /><sub><b>Build Studio</b> · Live Gradle & SDKs</sub></td>
+    <td align="center"><img src="docs/assets/showcase-clock.webp" width="210" alt="Omarchy Clock, Calendar & Notifications" /><br /><sub><b>Clock & Notifications</b> · Linux notify-send</sub></td>
+    <td align="center"><img src="docs/assets/showcase-build.webp" width="210" alt="Android Gradle Build Studio" /><br /><sub><b>Build Studio</b> · Live Gradle & SDKs</sub></td>
   </tr>
 </table>
 </div>

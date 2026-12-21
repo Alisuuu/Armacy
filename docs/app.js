@@ -1,6 +1,6 @@
 const MODULES = {
   terminal: {
-    img: 'assets/showcase-terminal.png',
+    img: 'assets/showcase-terminal.webp',
     alt: 'Armacy Ubuntu proot zsh shell with Omarchy Waybar',
     badge: '0:term',
     title: 'Full Ubuntu proot shell with Omarchy Waybar',
@@ -12,7 +12,7 @@ const MODULES = {
     ],
   },
   tiling: {
-    img: 'assets/showcase-tiling.png',
+    img: 'assets/showcase-tiling.webp',
     alt: 'Armacy tiling window system launcher',
     badge: '+tile',
     title: 'Hyprland-inspired window tiling on Android',
@@ -24,7 +24,7 @@ const MODULES = {
     ],
   },
   home: {
-    img: 'assets/showcase-home.png',
+    img: 'assets/showcase-home.webp',
     alt: 'Armacy workspace home with GitHub Trending widget',
     badge: '1:home',
     title: 'Projects, app shortcuts & live OWL widgets',
@@ -36,7 +36,7 @@ const MODULES = {
     ],
   },
   widgetsStore: {
-    img: 'assets/showcase-widgets-store.png',
+    img: 'assets/showcase-widgets-store.webp',
     alt: 'Armacy Widgets Store with 545+ OWL widgets',
     badge: 'Widgets Store',
     title: '545+ community OWL widgets & mini-apps',
@@ -48,7 +48,7 @@ const MODULES = {
     ],
   },
   apps: {
-    img: 'assets/showcase-apps.png',
+    img: 'assets/showcase-apps.webp',
     alt: 'Armacy Apps launcher with linux commands, ollama, and omagit',
     badge: '6:apps',
     title: 'TUI & X11/GUI application launcher',
@@ -60,7 +60,7 @@ const MODULES = {
     ],
   },
   terminalStore: {
-    img: 'assets/showcase-terminal-store.png',
+    img: 'assets/showcase-terminal-store.webp',
     alt: 'Armacy Terminal Store for apt CLI packages',
     badge: 'Terminal Store',
     title: 'One-tap Ubuntu apt package store',
@@ -72,7 +72,7 @@ const MODULES = {
     ],
   },
   themesPage: {
-    img: 'assets/showcase-themes-page.png',
+    img: 'assets/showcase-themes-page.webp',
     alt: 'Armacy Theme Studio with live preview, wallpapers, opacity and blur',
     badge: 'Theme Studio',
     title: 'Live Theme Studio with wallpaper, opacity & blur',
@@ -84,7 +84,7 @@ const MODULES = {
     ],
   },
   omarchyStore: {
-    img: 'assets/showcase-store.png',
+    img: 'assets/showcase-store.webp',
     alt: 'Omarchy Theme Store inside Armacy',
     badge: 'Omarchy Store',
     title: 'Browse & install Omarchy themes from GitHub',
@@ -96,7 +96,7 @@ const MODULES = {
     ],
   },
   themesQuick: {
-    img: 'assets/showcase-themes.png',
+    img: 'assets/showcase-themes.webp',
     alt: 'Omarchy quick theme and wallpaper switcher',
     badge: 'Quick Switcher',
     title: 'Instant theme and wallpaper switcher',
@@ -108,7 +108,7 @@ const MODULES = {
     ],
   },
   clock: {
-    img: 'assets/showcase-clock.png',
+    img: 'assets/showcase-clock.webp',
     alt: 'Waybar clock popup with calendar and Linux notifications',
     badge: 'Clock & Notify',
     title: 'Waybar clock, calendar & Linux notify-send',
@@ -120,7 +120,7 @@ const MODULES = {
     ],
   },
   files: {
-    img: 'assets/showcase-files.png',
+    img: 'assets/showcase-files.webp',
     alt: 'Armacy File Explorer with quick path chips and servers',
     badge: '2:files',
     title: 'File explorer, ZIP backup & local servers',
@@ -132,7 +132,7 @@ const MODULES = {
     ],
   },
   build: {
-    img: 'assets/showcase-build.png',
+    img: 'assets/showcase-build.webp',
     alt: 'Armacy Android Gradle Build Studio',
     badge: '4:build',
     title: 'Compile, sign & inspect Android APKs on device',
@@ -144,7 +144,7 @@ const MODULES = {
     ],
   },
   design: {
-    img: 'assets/showcase-design.png',
+    img: 'assets/showcase-design.webp',
     alt: 'Armacy Design Studio for Android XML layouts',
     badge: '5:design',
     title: 'Android XML layout preview & property inspector',
@@ -156,7 +156,7 @@ const MODULES = {
     ],
   },
   devtools: {
-    img: 'assets/showcase-devtools.png',
+    img: 'assets/showcase-devtools.webp',
     alt: 'Armacy DevTools with sysmon, skills, and 15 AI agents',
     badge: '8:devtools',
     title: 'System monitor, SDK toolchain & 15 AI agents',
@@ -168,7 +168,7 @@ const MODULES = {
     ],
   },
   settings: {
-    img: 'assets/showcase-settings.png',
+    img: 'assets/showcase-settings.webp',
     alt: 'Armacy Settings with full workspace ZIP backup',
     badge: 'Settings',
     title: 'Full workspace export & import (ZIP)',

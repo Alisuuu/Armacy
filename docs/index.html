@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <div class="tui-backdrop" aria-hidden="true"></div>
@@ -34,7 +34,7 @@
       </nav>
 
       <div class="tui-bar-right">
-        <button id="cmd-trigger" class="tui-cmd-btn" type="button" aria-label="Open TUI command palette">Ctrl+K</button>
+        <button id="cmd-trigger" class="tui-cmd-btn" type="button" aria-label="Open TUI command palette"><span class="label-desktop">Ctrl+K</span><span class="label-mobile">Menu</span></button>
         <a class="tui-cta" href="https://github.com/Alisuuu/Armacy" target="_blank" rel="noopener noreferrer">
           <span>GitHub</span>
           <span aria-hidden="true">↗</span>
@@ -80,15 +80,15 @@
         <div class="hero-stage" aria-label="Armacy interface preview">
           <figure class="stage-device is-left">
             <div class="dev-bar"><span>themes</span><span>[blur]</span></div>
-            <img src="assets/showcase-themes-page.png" alt="Armacy Theme Studio with wallpaper and blur controls" />
+            <img src="assets/showcase-themes-page.webp" alt="Armacy Theme Studio with wallpaper and blur controls" />
           </figure>
           <figure class="stage-device is-center">
             <div class="dev-bar"><span>● 0:term</span><span>[zsh]</span></div>
-            <img src="assets/showcase-terminal.png" alt="Armacy Ubuntu proot terminal with Omarchy Waybar" />
+            <img src="assets/showcase-terminal.webp" alt="Armacy Ubuntu proot terminal with Omarchy Waybar" />
           </figure>
           <figure class="stage-device is-right">
             <div class="dev-bar"><span>+tile</span><span>[wm]</span></div>
-            <img src="assets/showcase-tiling.png" alt="Armacy window tiling launcher" />
+            <img src="assets/showcase-tiling.webp" alt="Armacy window tiling launcher" />
           </figure>
         </div>
       </div>
@@ -111,7 +111,7 @@
             <p>Tap <code>+tile</code> in the Waybar to launch Terminal, Files, Editor, Build, or Design side-by-side with live split ratios and full hardware keyboard &amp; mouse support.</p>
           </div>
           <div class="bento-media">
-            <img src="assets/showcase-tiling.png" alt="Armacy tiling window manager" loading="lazy" />
+            <img src="assets/showcase-tiling.webp" alt="Armacy tiling window manager" loading="lazy" />
           </div>
         </article>
 
@@ -122,7 +122,7 @@
             <p>Pin live widgets to Home, browse 545+ community widgets, or install <code>btop++</code>, <code>fastfetch</code>, and GUI apps in one tap.</p>
           </div>
           <div class="bento-media">
-            <img src="assets/showcase-widgets-store.png" alt="Armacy 545+ Widgets Store" loading="lazy" />
+            <img src="assets/showcase-widgets-store.webp" alt="Armacy 545+ Widgets Store" loading="lazy" />
           </div>
         </article>
 
@@ -133,7 +133,7 @@
             <p>Install any Omarchy theme from GitHub. Parses <code>colors.toml</code>, terminal configs, rounding tokens, and bundled wallpapers.</p>
           </div>
           <div class="bento-media">
-            <img src="assets/showcase-store.png" alt="Omarchy Theme Store inside Armacy" loading="lazy" />
+            <img src="assets/showcase-store.webp" alt="Omarchy Theme Store inside Armacy" loading="lazy" />
           </div>
         </article>
 
@@ -144,7 +144,7 @@
             <p>Scaffold Android apps, stream live Gradle build logs, inspect XML layouts visually, and run 15 integrated coding agents with real-time system telemetry.</p>
           </div>
           <div class="bento-media">
-            <img src="assets/showcase-devtools.png" alt="Armacy DevTools with sysmon and 15 AI agents" loading="lazy" />
+            <img src="assets/showcase-devtools.webp" alt="Armacy DevTools with sysmon and 15 AI agents" loading="lazy" />
           </div>
         </article>
       </div>
@@ -180,7 +180,7 @@
 
         <div class="workspace-stage">
           <div class="stage-screen">
-            <img id="stage-img" src="assets/showcase-terminal.png" alt="Armacy terminal running zsh on Ubuntu arm64" />
+            <img id="stage-img" src="assets/showcase-terminal.webp" alt="Armacy terminal running zsh on Ubuntu arm64" />
           </div>
           <div class="stage-details">
             <span id="stage-badge" class="bento-tag">[0:term]</span>
@@ -216,64 +216,64 @@
       </div>
 
       <div class="gallery-grid">
-        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-terminal.png" data-caption="0:term — Ubuntu proot zsh shell with Omarchy Waybar and custom wallpaper">
-          <img src="assets/showcase-terminal.png" alt="Ubuntu proot terminal" loading="lazy" />
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-terminal.webp" data-caption="0:term — Ubuntu proot zsh shell with Omarchy Waybar and custom wallpaper">
+          <img src="assets/showcase-terminal.webp" alt="Ubuntu proot terminal" loading="lazy" />
           <figcaption><strong>0:term · Shell</strong><span>Ubuntu proot + zsh + Waybar</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-tiling.png" data-caption="+tile — Tiling window launcher to split Terminal, Files, Editor, Build, and Design">
-          <img src="assets/showcase-tiling.png" alt="Armacy tiling window system" loading="lazy" />
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-tiling.webp" data-caption="+tile — Tiling window launcher to split Terminal, Files, Editor, Build, and Design">
+          <img src="assets/showcase-tiling.webp" alt="Armacy tiling window system" loading="lazy" />
           <figcaption><strong>+tile · Tiling WM</strong><span>Split and tile workspace panes</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-home.png" data-caption="1:home — Projects, app shortcuts, and live GitHub Trending OWL widget">
-          <img src="assets/showcase-home.png" alt="Home workspace with widgets" loading="lazy" />
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-home.webp" data-caption="1:home — Projects, app shortcuts, and live GitHub Trending OWL widget">
+          <img src="assets/showcase-home.webp" alt="Home workspace with widgets" loading="lazy" />
           <figcaption><strong>1:home · Widgets</strong><span>Projects + GitHub Trending</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-widgets-store.png" data-caption="Widgets Store — Browse and install 545+ OWL widgets and mini-apps">
-          <img src="assets/showcase-widgets-store.png" alt="Armacy Widgets Store with 545 widgets" loading="lazy" />
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-widgets-store.webp" data-caption="Widgets Store — Browse and install 545+ OWL widgets and mini-apps">
+          <img src="assets/showcase-widgets-store.webp" alt="Armacy Widgets Store with 545 widgets" loading="lazy" />
           <figcaption><strong>Widgets Store</strong><span>545+ installable OWL widgets</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-apps.png" data-caption="6:apps — TUI &amp; GUI app launcher (linux commands, ollama, omagit)">
-          <img src="assets/showcase-apps.png" alt="Armacy apps launcher" loading="lazy" />
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-apps.webp" data-caption="6:apps — TUI &amp; GUI app launcher (linux commands, ollama, omagit)">
+          <img src="assets/showcase-apps.webp" alt="Armacy apps launcher" loading="lazy" />
           <figcaption><strong>6:apps · Launcher</strong><span>TUI and GUI app shortcuts</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-terminal-store.png" data-caption="Terminal Store — Search and install apt packages like btop++, htop, fastfetch, ranger">
-          <img src="assets/showcase-terminal-store.png" alt="Terminal apt package store" loading="lazy" />
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-terminal-store.webp" data-caption="Terminal Store — Search and install apt packages like btop++, htop, fastfetch, ranger">
+          <img src="assets/showcase-terminal-store.webp" alt="Terminal apt package store" loading="lazy" />
           <figcaption><strong>Terminal Store</strong><span>One-tap apt CLI packages</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-themes.png" data-caption="Omarchy Style — Quick switcher for themes, bundled wallpapers, and settings">
-          <img src="assets/showcase-themes.png" alt="Omarchy quick theme switcher" loading="lazy" />
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-themes.webp" data-caption="Omarchy Style — Quick switcher for themes, bundled wallpapers, and settings">
+          <img src="assets/showcase-themes.webp" alt="Omarchy quick theme switcher" loading="lazy" />
           <figcaption><strong>Quick Switcher</strong><span>Instant theme and wallpaper switch</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-themes-page.png" data-caption="Theme Studio — Live terminal preview, wallpaper picker, opacity &amp; blur sliders">
-          <img src="assets/showcase-themes-page.png" alt="Theme Studio with live preview and blur" loading="lazy" />
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-themes-page.webp" data-caption="Theme Studio — Live terminal preview, wallpaper picker, opacity &amp; blur sliders">
+          <img src="assets/showcase-themes-page.webp" alt="Theme Studio with live preview and blur" loading="lazy" />
           <figcaption><strong>Theme Studio</strong><span>Live preview, opacity and blur</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-store.png" data-caption="Omarchy Store — Browse and install community Omarchy themes directly from GitHub">
-          <img src="assets/showcase-store.png" alt="Omarchy Theme Store" loading="lazy" />
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-store.webp" data-caption="Omarchy Store — Browse and install community Omarchy themes directly from GitHub">
+          <img src="assets/showcase-store.webp" alt="Omarchy Theme Store" loading="lazy" />
           <figcaption><strong>Omarchy Store</strong><span>Community GitHub theme catalog</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-clock.png" data-caption="Waybar Clock — Interactive calendar and Linux notify-send notification center">
-          <img src="assets/showcase-clock.png" alt="Waybar clock and calendar popup" loading="lazy" />
+        <figure class="screen-card" data-cat="themes" data-full="assets/showcase-clock.webp" data-caption="Waybar Clock — Interactive calendar and Linux notify-send notification center">
+          <img src="assets/showcase-clock.webp" alt="Waybar clock and calendar popup" loading="lazy" />
           <figcaption><strong>Clock &amp; Notify</strong><span>Calendar + Linux notify-send</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-files.png" data-caption="2:files — File explorer with quick Linux/Android paths, ZIP backup, and Node/HTTP servers">
-          <img src="assets/showcase-files.png" alt="Armacy file explorer" loading="lazy" />
+        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-files.webp" data-caption="2:files — File explorer with quick Linux/Android paths, ZIP backup, and Node/HTTP servers">
+          <img src="assets/showcase-files.webp" alt="Armacy file explorer" loading="lazy" />
           <figcaption><strong>2:files · Explorer</strong><span>Quick paths and local servers</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-build.png" data-caption="4:build — Android Gradle Build Studio with live logs, SDK checks, and project actions">
-          <img src="assets/showcase-build.png" alt="Android Gradle Build Studio" loading="lazy" />
+        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-build.webp" data-caption="4:build — Android Gradle Build Studio with live logs, SDK checks, and project actions">
+          <img src="assets/showcase-build.webp" alt="Android Gradle Build Studio" loading="lazy" />
           <figcaption><strong>4:build · Gradle</strong><span>APK/AAB build and live logs</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-design.png" data-caption="5:design — Android XML layout previewer, component tree, and property inspector">
-          <img src="assets/showcase-design.png" alt="Design layout studio" loading="lazy" />
+        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-design.webp" data-caption="5:design — Android XML layout previewer, component tree, and property inspector">
+          <img src="assets/showcase-design.webp" alt="Design layout studio" loading="lazy" />
           <figcaption><strong>5:design · Layout</strong><span>XML preview and inspector</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-devtools.png" data-caption="8:devtools — System monitor, skills creator, SDK toolchain, and 15 AI coding agents">
-          <img src="assets/showcase-devtools.png" alt="DevTools with sysmon and AI agents" loading="lazy" />
+        <figure class="screen-card" data-cat="dev" data-full="assets/showcase-devtools.webp" data-caption="8:devtools — System monitor, skills creator, SDK toolchain, and 15 AI coding agents">
+          <img src="assets/showcase-devtools.webp" alt="DevTools with sysmon and AI agents" loading="lazy" />
           <figcaption><strong>8:devtools · AI</strong><span>Sysmon, SDKs and 15 AI agents</span></figcaption>
         </figure>
-        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-settings.png" data-caption="Settings — Export/import entire workspace (themes, widgets, apps, zsh, projects) as ZIP">
-          <img src="assets/showcase-settings.png" alt="Settings and full workspace backup" loading="lazy" />
+        <figure class="screen-card" data-cat="linux" data-full="assets/showcase-settings.webp" data-caption="Settings — Export/import entire workspace (themes, widgets, apps, zsh, projects) as ZIP">
+          <img src="assets/showcase-settings.webp" alt="Settings and full workspace backup" loading="lazy" />
           <figcaption><strong>Settings · Backup</strong><span>Full workspace ZIP export</span></figcaption>
         </figure>
       </div>
@@ -358,6 +358,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
