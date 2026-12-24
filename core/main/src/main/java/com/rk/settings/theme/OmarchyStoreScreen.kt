@@ -63,6 +63,7 @@ import com.rk.App.Companion.themeManager
 import com.rk.events.AppEvent
 import com.rk.events.Events
 import com.rk.resources.getFilledString
+import com.rk.theme.TuiProgressBar
 import com.rk.resources.getString
 import com.rk.resources.strings
 import com.rk.settings.Settings
@@ -313,7 +314,7 @@ fun OmarchyStoreScreen(navController: NavController) {
         if (isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(color = OmarchyTokens.Cyan)
+                    TuiProgressBar(widthChars = 18, color = OmarchyTokens.Cyan, showPercent = false)
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = stringResource(strings.omarchy_loading_catalog),
@@ -420,10 +421,11 @@ fun OmarchyStoreScreen(navController: NavController) {
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (isLoadingMore) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(18.dp),
-                                        strokeWidth = 2.dp,
+                                    TuiProgressBar(
+                                        widthChars = 12,
                                         color = OmarchyTokens.Cyan,
+                                        showPercent = false,
+                                        fontSize = 10.sp,
                                     )
                                 } else {
                                     Text(
@@ -675,10 +677,11 @@ private fun OmarchyStoreCard(
                             contentAlignment = Alignment.Center,
                         ) {
                             if (isInstalling) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(16.dp),
-                                    strokeWidth = 2.dp,
+                                TuiProgressBar(
+                                    widthChars = 8,
                                     color = termAccent,
+                                    showPercent = false,
+                                    fontSize = 10.sp,
                                 )
                             } else {
                                 Text(

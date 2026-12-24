@@ -53,8 +53,45 @@ object SandboxEnv {
                 "DOTNET_GCHeapHardLimit" to "1C0000000",
                 "SOURCE_DIR" to context.applicationInfo.sourceDir,
                 "TERMUX_X11_SOURCE_DIR" to getSourceDirOfPackage(application!!, "com.termux.x11").orEmpty(),
-                "DISPLAY" to ":0",
+                "DISPLAY" to ":1",
+                "XDG_RUNTIME_DIR" to "/tmp/xdg",
+                "LIBGL_ALWAYS_SOFTWARE" to "1",
+                "MESA_GL_VERSION_OVERRIDE" to "3.3",
+                "SDL_AUDIODRIVER" to "dummy",
+                "ALSOFT_DRIVERS" to "null",
+                "SDL_VIDEODRIVER" to "x11",
+                "MOZ_DISABLE_CONTENT_SANDBOX" to "1",
+                "MOZ_DISABLE_SOCKET_PROCESS_SANDBOX" to "1",
+                "MOZ_DISABLE_GMP_SANDBOX" to "1",
+                "MOZ_DISABLE_RDD_SANDBOX" to "1",
+                "MOZ_ENABLE_WAYLAND" to "0",
+                "NO_AT_BRIDGE" to "1",
+                "GTK_A11Y" to "none",
+                "QV4_FORCE_INTERPRETER" to "1",
+                "QTWEBENGINE_DISABLE_SANDBOX" to "1",
+                "QT_QUICK_BACKEND" to "software",
+                "QT_XCB_GL_INTEGRATION" to "none",
             )
+        runCatching {
+            File(localDir(context), "sandbox/tmp/xdg").apply {
+                mkdirs()
+                setReadable(true, true)
+                setWritable(true, true)
+                setExecutable(true, true)
+            }
+            val man6 = File(localDir(context), "sandbox/usr/share/man/man6")
+            if (File(localDir(context), "sandbox/usr").isDirectory) {
+                man6.mkdirs()
+                File(man6, "love-11.5.6.gz").apply { if (!exists()) createNewFile() }
+            }
+            val aptConfDir = File(localDir(context), "sandbox/etc/apt/apt.conf.d")
+            if (aptConfDir.isDirectory) {
+                val conf = File(aptConfDir, "00-armacy-proot")
+                if (!conf.exists()) {
+                    conf.writeText("APT::Sandbox::User \"root\";\n")
+                }
+            }
+        }
 
         listOf(
                 "ANDROID_ART_ROOT",

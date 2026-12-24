@@ -131,10 +131,19 @@ fun ContextualRibbon(
                     ) {
                         scope.launch {
                             val target = WorkspaceState.activeProjectDir
-                            val res = StorageCleaner.cleanDeepStorage(java.io.File(target), cleanProjectBuild = true)
+                            val res =
+                                StorageCleaner.cleanDeepStorage(
+                                    projectDir = java.io.File(target),
+                                    cleanProjectBuild = true,
+                                    context = terminalActivity,
+                                    cleanExtraCaches = true,
+                                )
                             Toast.makeText(
                                     terminalActivity,
-                                    "Liberados: ${StorageCleaner.formatBytes(res.bytesFreed)}",
+                                    terminalActivity.getString(
+                                        com.rk.resources.strings.storage_freed_toast,
+                                        StorageCleaner.formatBytes(res.bytesFreed),
+                                    ),
                                     Toast.LENGTH_SHORT,
                                 )
                                 .show()
@@ -273,6 +282,15 @@ fun ContextualRibbon(
                 }
 
                 WorkspaceMode.GUI -> {
+                    ActionChip(
+                        icon = painterResource(drawables.terminal),
+                        label = "Terminal",
+                    ) {
+                        WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+                    }
+                }
+
+                WorkspaceMode.STORE -> {
                     ActionChip(
                         icon = painterResource(drawables.terminal),
                         label = "Terminal",

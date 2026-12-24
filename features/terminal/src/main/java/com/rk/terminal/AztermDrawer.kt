@@ -157,17 +157,27 @@ fun launchToolInNewSession(
                         cp -p "/home/.opencode/bin/opencode" "${'$'}HOME/.opencode/bin/opencode"
                     else
                         echo "=== Instalando OpenCode ==="
-                        curl -fsSL https://opencode.ai/install | bash
+                        if ! command -v curl >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
+                            apt-get update -qq 2>/dev/null || true
+                            apt-get install -y -qq curl ca-certificates unzip tar >/dev/null 2>&1 || true
+                        fi
+                        if ! (curl -fsSL https://opencode.ai/install | bash); then
+                            echo "! Falha no instalador oficial; tentando via npm (opencode-ai)..."
+                            if command -v npm >/dev/null 2>&1; then
+                                npm install -g opencode-ai
+                            fi
+                        fi
                     fi
                 fi
-                export PATH="${'$'}HOME/.opencode/bin:${'$'}PATH"
-                clear
+                export PATH="${'$'}HOME/.opencode/bin:${'$'}HOME/.local/bin:${'$'}PATH"
                 if command -v opencode >/dev/null 2>&1; then
+                    clear
                     opencode$promptArg
                 elif [ -x "${'$'}HOME/.opencode/bin/opencode" ]; then
+                    clear
                     "${'$'}HOME/.opencode/bin/opencode"$promptArg
                 else
-                    echo "Erro ao iniciar OpenCode. Verifique se o binario esta instalado."
+                    echo "Erro ao iniciar OpenCode. Verifique o log acima."
                 fi
                 """
                     .trimIndent()
@@ -712,13 +722,18 @@ fun ColumnScope.TerminalDrawer(
                                 subtitle = appSummary,
                                 badge = appType,
                                 onClick = {
-                                    if (appType == "gui") {
-                                        WorkspaceState.currentMode = WorkspaceMode.GUI
+                                    if (appType == "gui" || appType == "x11" || appType == "flatpak") {
+                                        WorkspaceState.activeOwlAppFile = null
+                                        val disp = WorkspaceState.openX11AppTab(appName)
+                                        TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
                                         coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                                             com.rk.exec.ShellUtils.runUbuntu(
                                                 "/bin/bash",
                                                 "-c",
-                                                "DISPLAY=:1 nohup $appExec >/tmp/gui-app.log 2>&1 &",
+                                                "mkdir -p /tmp/xdg; chmod 700 /tmp/xdg; " +
+                                                    "export XDG_RUNTIME_DIR=/tmp/xdg SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3 MOZ_DISABLE_CONTENT_SANDBOX=1 MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1 MOZ_DISABLE_GMP_SANDBOX=1 MOZ_DISABLE_RDD_SANDBOX=1 MOZ_ENABLE_WAYLAND=0; " +
+                                                    "i=0; while [ ! -S /tmp/.X11-unix/X$disp ] && [ \$i -lt 30 ]; do sleep 0.15; i=\$((i+1)); done; " +
+                                                    "DISPLAY=:$disp nohup $appExec >/tmp/gui-app-$disp.log 2>&1 </dev/null & echo \$! > /tmp/x11-app-$disp.pid",
                                                 timeoutSeconds = 10,
                                             )
                                         }
@@ -836,6 +851,7 @@ internal fun FileExplorerItemRow(
     onRunScript: (title: String, cmd: String, targetDir: String) -> Unit,
     onZipItem: (File) -> Unit,
     onExtractZip: (File) -> Unit,
+    onOpenZip: ((File) -> Unit)? = null,
     onOpenInTerminal: (File) -> Unit,
     onOpenOpenCode: ((File) -> Unit)? = null,
     onOpenAntigravity: ((File) -> Unit)? = null,
@@ -850,6 +866,7 @@ internal fun FileExplorerItemRow(
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
     // Checagem de projeto Android em Dispatchers.IO para nunca travar a UI em pastas FUSE (/sdcard).
     var isAndroidDir by remember(file.absolutePath) { mutableStateOf(false) }
     var isLoveDir by remember(file.absolutePath) { mutableStateOf(false) }
@@ -871,6 +888,31 @@ internal fun FileExplorerItemRow(
             } else {
                 val ext = file.extension.lowercase(Locale.ROOT)
                 when {
+                    ext == "zip" && onOpenZip != null -> onOpenZip(file)
+                    ext == "deb" -> {
+                        val cPath = com.rk.build.BuildEnv.containerPath(file).replace("\"", "\\\"")
+                        onRunScript(
+                            file.name,
+                            "echo '=== Instalando ${file.name} ===' && DEBIAN_FRONTEND=noninteractive apt-get install -y \"$cPath\"",
+                            file.parentFile?.absolutePath ?: "/",
+                        )
+                    }
+                    ext == "appimage" -> {
+                        val cPath = com.rk.build.BuildEnv.containerPath(file).replace("\"", "\\\"")
+                        val slug = file.nameWithoutExtension.replace(Regex("""[^a-zA-Z0-9._-]"""), "_")
+                        val cmd =
+                            "mkdir -p /tmp/xdg && chmod 700 /tmp/xdg && " +
+                                "export XDG_RUNTIME_DIR=/tmp/xdg SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null SDL_VIDEODRIVER=x11 " +
+                                "LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3 ELECTRON_DISABLE_SANDBOX=1 QTWEBENGINE_DISABLE_SANDBOX=1 " +
+                                "QV4_FORCE_INTERPRETER=1 QT_QUICK_BACKEND=software QT_XCB_GL_INTEGRATION=none NO_AT_BRIDGE=1 GTK_A11Y=none && " +
+                                "DIR=\"\$HOME/.local/share/armacy-appimages/$slug\" && mkdir -p \"\$DIR\" && " +
+                                "cp -f \"$cPath\" \"\$DIR/app.AppImage\" && chmod +x \"\$DIR/app.AppImage\" && " +
+                                "cd \"\$DIR\" && rm -rf squashfs-root && ./app.AppImage --appimage-extract </dev/null >/dev/null 2>&1 && rm -f app.AppImage && " +
+                                "i=0; while [ ! -S /tmp/.X11-unix/X1 ] && [ \$i -lt 30 ]; do sleep 0.15; i=\$((i+1)); done; " +
+                                "EXTRA=''; [ -e \"\$DIR/squashfs-root/chrome-sandbox\" ] && EXTRA='--no-sandbox'; " +
+                                "DISPLAY=:1 nohup \"\$DIR/squashfs-root/AppRun\" \$EXTRA >/tmp/appimage-$slug.log 2>&1 </dev/null & echo \$! > /tmp/x11-app-1.pid"
+                        onRunScript(file.name, cmd, file.parentFile?.absolutePath ?: "/")
+                    }
                     ext in listOf("html", "htm") -> onPreviewHtml(file)
                     isMediaOrBinaryExtension(ext) -> openFileExternally(context, file)
                     else -> onEditFile(file)
@@ -1033,7 +1075,7 @@ internal fun FileExplorerItemRow(
                                     com.rk.exec.ShellUtils.runUbuntu(
                                         "/bin/bash",
                                         "-c",
-                                        "command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1)",
+                                        "command -v love >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1)",
                                         timeoutSeconds = 5,
                                     ).exitCode == 0
                                 }
@@ -1043,8 +1085,7 @@ internal fun FileExplorerItemRow(
                             if (hasLoveAndVnc) {
                                 val cmd =
                                     env +
-                                        "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
-                                        "sleep 1; DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null &"
+                                        "DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null &"
                                 WorkspaceState.activeOwlAppFile = null
                                 WorkspaceState.showX11Display = true
                                 TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
@@ -1052,9 +1093,8 @@ internal fun FileExplorerItemRow(
                             } else {
                                 val cmd =
                                     env +
-                                        "apt update && apt install -y love tigervnc-standalone-server libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
-                                        "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &) && " +
-                                        "sleep 1 && DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null &"
+                                        "mkdir -p /usr/share/man/man6 && touch /usr/share/man/man6/love-11.5.6.gz && apt update && apt install -y love libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
+                                        "DISPLAY=:1 nohup love \"$loveTarget\" >/tmp/love2d.log 2>&1 </dev/null &"
                                 WorkspaceState.showX11Display = false
                                 TilingManager.focusOrOpenSingle(WorkspaceMode.TERMINAL)
                                 onRunScript("LÖVE2D Setup: ${file.name}", cmd, file.parent ?: file.absolutePath)
@@ -1170,7 +1210,7 @@ internal fun FileExplorerItemRow(
                                                 com.rk.exec.ShellUtils.runUbuntu(
                                                     "/bin/bash",
                                                     "-c",
-                                                    "command -v love >/dev/null 2>&1 && command -v Xvnc >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1)",
+                                                    "command -v love >/dev/null 2>&1 && (dpkg -s libgl1-mesa-dri >/dev/null 2>&1 || dpkg -s libgl1-mesa-glx >/dev/null 2>&1)",
                                                     timeoutSeconds = 5,
                                                 ).exitCode == 0
                                             }
@@ -1180,8 +1220,7 @@ internal fun FileExplorerItemRow(
                                         if (hasLoveAndVnc) {
                                             val cmd =
                                                 env +
-                                                    "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &); " +
-                                                    "sleep 1; DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null &"
+                                                    "DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null &"
                                             WorkspaceState.activeOwlAppFile = null
                                             WorkspaceState.showX11Display = true
                                             TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
@@ -1189,9 +1228,8 @@ internal fun FileExplorerItemRow(
                                         } else {
                                             val cmd =
                                                 env +
-                                                    "apt update && apt install -y love tigervnc-standalone-server libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
-                                                    "(pgrep -f 'Xvnc :1' >/dev/null || nohup Xvnc :1 -geometry 960x720 -depth 24 -SecurityTypes None >/tmp/xvnc.log 2>&1 </dev/null &) && " +
-                                                    "sleep 1 && DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null &"
+                                                    "mkdir -p /usr/share/man/man6 && touch /usr/share/man/man6/love-11.5.6.gz && apt update && apt install -y love libgl1-mesa-dri libglx-mesa0 libegl-mesa0 && " +
+                                                    "DISPLAY=:1 nohup love \"${file.absolutePath}\" >/tmp/love2d.log 2>&1 </dev/null &"
                                             WorkspaceState.showX11Display = false
                                             TilingManager.focusOrOpenSingle(WorkspaceMode.TERMINAL)
                                             onRunScript("LÖVE2D Setup: ${file.name}", cmd, file.absolutePath)

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -88,6 +89,7 @@ object TilingManager {
         fullscreenId = null
         WorkspaceState.isSplitMode = windows.size > 1
         WorkspaceState.currentMode = mode
+        WorkspaceState.ensureModeTab(mode)
     }
 
     fun focusOrOpenSingle(mode: WorkspaceMode) {
@@ -110,6 +112,7 @@ object TilingManager {
         }
         fullscreenId = null
         WorkspaceState.currentMode = mode
+        WorkspaceState.ensureModeTab(mode)
     }
 
     fun closeWindow(id: String) {
@@ -183,7 +186,7 @@ fun TiledWorkspaceLayout(
                 1 -> {
                     TileFrame(
                         window = wins[0],
-                        showChrome = isLandscape,
+                        showChrome = false,
                         modifier = Modifier.fillMaxSize(),
                         content = { renderWindowContent(wins[0]) },
                     )
@@ -333,23 +336,36 @@ private fun TileFrame(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = if (isFocused) "● ${window.title}" else "○ ${window.title}",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isFocused) OmarchyTokens.Blue else OmarchyTokens.TextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    Row(
                         modifier = Modifier.weight(1f),
-                    )
-                    TileActionBtn("⇄", OmarchyTokens.Cyan) { TilingManager.swapWithMaster(window.id) }
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier.size(5.dp)
+                                    .background(
+                                        if (isFocused) OmarchyTokens.Green else OmarchyTokens.TextMuted,
+                                        androidx.compose.foundation.shape.CircleShape,
+                                    )
+                        )
+                        Text(
+                            text = window.title,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.5.sp,
+                            fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isFocused) OmarchyTokens.TextPrimary else OmarchyTokens.TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    TileActionBtn("⇄", OmarchyTokens.TextSecondary) { TilingManager.swapWithMaster(window.id) }
                     TileActionBtn(
                         label = if (TilingManager.fullscreenId == window.id) "⊡" else "F",
-                        color = OmarchyTokens.Yellow,
+                        color = if (TilingManager.fullscreenId == window.id) OmarchyTokens.TextPrimary else OmarchyTokens.TextSecondary,
                     ) { TilingManager.toggleFullscreen(window.id) }
-                    TileActionBtn("+", OmarchyTokens.Green) { TilingManager.showLauncher = true }
-                    TileActionBtn("×", OmarchyTokens.Red) { TilingManager.closeWindow(window.id) }
+                    TileActionBtn("+", OmarchyTokens.TextSecondary) { TilingManager.showLauncher = true }
+                    TileActionBtn("×", OmarchyTokens.TextSecondary) { TilingManager.closeWindow(window.id) }
                 }
                 HorizontalDivider(thickness = 1.dp, color = OmarchyTokens.BorderSubtle)
             }
@@ -362,7 +378,7 @@ private fun TileFrame(
 private fun TileActionBtn(label: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = OmarchyTokens.TagShape,
+        shape = OmarchyTokens.ModuleShape,
         color = OmarchyTokens.WindowBg,
         border = OmarchyTokens.SubtleBorder,
     ) {
@@ -370,7 +386,7 @@ private fun TileActionBtn(label: String, color: androidx.compose.ui.graphics.Col
             text = label,
             fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             color = color,
             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
         )

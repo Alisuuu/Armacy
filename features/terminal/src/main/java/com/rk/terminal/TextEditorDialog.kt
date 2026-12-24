@@ -57,6 +57,8 @@ import com.rk.resources.drawables
 import com.rk.resources.getFilledString
 import com.rk.resources.getString
 import com.rk.resources.strings
+import com.rk.theme.OmarchyTokens
+import com.rk.theme.TuiProgressBar
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -315,7 +317,7 @@ fun TextEditorDialog(
                                 enabled = isModified && !isSaving,
                             ) {
                                 if (isSaving) {
-                                    CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                                    TuiProgressBar(widthChars = 6, color = OmarchyTokens.Cyan, showPercent = false, fontSize = 9.sp)
                                 } else {
                                     Icon(
                                         painter = painterResource(drawables.save),
@@ -424,7 +426,7 @@ fun TextEditorDialog(
                 // Área do Editor com Numeração de Linhas
                 if (isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        TuiProgressBar(widthChars = 16, color = OmarchyTokens.Cyan, showPercent = false)
                     }
                 } else {
                     val lines = remember(textContent) { textContent.lines() }
@@ -510,6 +512,10 @@ fun TextEditorDialog(
     // Alerta de alterações não salvas ao fechar
     if (showUnsavedAlert) {
         AlertDialog(
+            shape = OmarchyTokens.DialogShape,
+            containerColor = OmarchyTokens.WindowBg,
+            titleContentColor = OmarchyTokens.TextPrimary,
+            textContentColor = OmarchyTokens.TextSecondary,
             onDismissRequest = { showUnsavedAlert = false },
             title = { Text(strings.omarchy_unsaved_changes.getString()) },
             text = { Text(strings.omarchy_unsaved_changes_msg.getFilledString(file.name)) },

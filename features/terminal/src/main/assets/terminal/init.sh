@@ -95,6 +95,36 @@ alias pkg='apt'
 # (tui.py fica em .alisu/: dela, BASE = $HOME/azterm = raiz da ferramenta)
 alias azterm='python3 "$HOME/azterm/.alisu/tui.py"'
 
+# Guard para rodar gradlew no terminal preparando ambiente (CMake/NDK/FUSE)
+gradlew() {
+    local _pdir="$PWD"
+    if [ ! -f "$_pdir/gradlew" ] && [ -f "$_pdir/projeto/gradlew" ]; then
+        _pdir="$_pdir/projeto"
+    fi
+    if [ ! -f "$_pdir/gradlew" ]; then
+        echo "gradlew nao encontrado em $PWD" >&2
+        return 1
+    fi
+    if [ -f "$HOME/azterm/.alisu/config_check.sh" ]; then
+        (
+            PROJETO_DIR="$_pdir"
+            source "$HOME/azterm/.alisu/config_check.sh"
+            config_check_and_run
+        ) || true
+    fi
+    if [ -f "$HOME/azterm/.alisu/build-apk.sh" ] && ! ln -s "$_pdir/gradlew" "$_pdir/.l2s_probe.$$" 2>/dev/null; then
+        rm -f "$_pdir/.l2s_probe.$$" 2>/dev/null || true
+        case "${1:-}" in
+            assembleDebug) bash "$HOME/azterm/.alisu/build-apk.sh" "$_pdir" debug; return $? ;;
+            assembleRelease) bash "$HOME/azterm/.alisu/build-apk.sh" "$_pdir" release; return $? ;;
+            bundleRelease) bash "$HOME/azterm/.alisu/build-apk.sh" "$_pdir" appbundle; return $? ;;
+        esac
+    else
+        rm -f "$_pdir/.l2s_probe.$$" 2>/dev/null || true
+    fi
+    (cd "$_pdir" && bash ./gradlew "$@")
+}
+
 # Curses marker
 if [ ! -f "$HOME/.cache/.azterm_curses_ensured" ]; then
     mkdir -p "$HOME/.cache" 2>/dev/null || true
@@ -130,9 +160,9 @@ fi
 
 # ── Armacy Zsh: instalado e ativado automaticamente em toda aba interativa ──
 if [ -z "${BASH_EXECUTION_STRING:-}" ] && [ -z "${ARMACY_IN_ZSH:-}" ] && [ -z "${ARMACY_NO_ZSH:-}" ]; then
-    if [ ! -f "$HOME/.armacy.zshrc" ] || ! grep -q "armacy-zsh-v2" "$HOME/.armacy.zshrc" 2>/dev/null; then
+    if [ ! -f "$HOME/.armacy.zshrc" ] || ! grep -q "armacy-zsh-v3" "$HOME/.armacy.zshrc" 2>/dev/null; then
         cat > "$HOME/.armacy.zshrc" << 'ARMACY_ZSH_EOF'
-# armacy-zsh-v2
+# armacy-zsh-v3
 setopt PROMPT_SUBST HIST_IGNORE_DUPS SHARE_HISTORY AUTO_CD COMPLETE_IN_WORD
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=5000
@@ -161,6 +191,30 @@ alias ls='ls --color=auto'
 alias ll='ls -lah'
 alias la='ls -A'
 alias azterm='python3 "$HOME/azterm/.alisu/tui.py"'
+gradlew() {
+    local _pdir="$PWD"
+    if [ ! -f "$_pdir/gradlew" ] && [ -f "$_pdir/projeto/gradlew" ]; then
+        _pdir="$_pdir/projeto"
+    fi
+    if [ ! -f "$_pdir/gradlew" ]; then
+        echo "gradlew nao encontrado em $PWD" >&2
+        return 1
+    fi
+    if [ -f "$HOME/azterm/.alisu/config_check.sh" ]; then
+        bash -c 'PROJETO_DIR="$1"; source "$HOME/azterm/.alisu/config_check.sh"; config_check_and_run' _ "$_pdir" || true
+    fi
+    if [ -f "$HOME/azterm/.alisu/build-apk.sh" ] && ! ln -s "$_pdir/gradlew" "$_pdir/.l2s_probe.$$" 2>/dev/null; then
+        rm -f "$_pdir/.l2s_probe.$$" 2>/dev/null || true
+        case "${1:-}" in
+            assembleDebug) bash "$HOME/azterm/.alisu/build-apk.sh" "$_pdir" debug; return $? ;;
+            assembleRelease) bash "$HOME/azterm/.alisu/build-apk.sh" "$_pdir" release; return $? ;;
+            bundleRelease) bash "$HOME/azterm/.alisu/build-apk.sh" "$_pdir" appbundle; return $? ;;
+        esac
+    else
+        rm -f "$_pdir/.l2s_probe.$$" 2>/dev/null || true
+    fi
+    (cd "$_pdir" && bash ./gradlew "$@")
+}
 [ -f /initrc ] && source /initrc
 ARMACY_ZSH_EOF
     fi

@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -69,6 +70,8 @@ import com.rk.resources.getFilledString
 import com.rk.resources.getString
 import com.rk.resources.strings
 import com.rk.settings.Settings
+import com.rk.theme.OmarchyTokens
+import com.rk.theme.TuiProgressBar
 import com.rk.terminal.NEXT_STAGE
 import com.rk.terminal.ROOTFS_ARM
 import com.rk.terminal.ROOTFS_ARM64
@@ -178,6 +181,22 @@ class Terminal : AppCompatActivity() {
         if (binder.getService().restorePending) {
             binder.getService().onRestored { handleIntent(intent) }
             return
+        }
+
+        if (intent.getBooleanExtra("open_build", false)) {
+            intent.removeExtra("open_build")
+            com.rk.terminal.WorkspaceState.currentMode = com.rk.terminal.WorkspaceMode.BUILD
+            if (
+                com.rk.build.BuildRunner.status.value == com.rk.build.BuildRunner.Status.RUNNING ||
+                    com.rk.build.BuildRunner.logger.lines.value.isNotEmpty() ||
+                    com.rk.terminal.GradleMonitor.recentLogs.isNotEmpty()
+            ) {
+                com.rk.build.BuildActivity.start(
+                    this,
+                    com.rk.terminal.WorkspaceState.activeProjectDir,
+                    openLogsOnly = true,
+                )
+            }
         }
 
         if (intent.data?.scheme == "xyzterm") {
@@ -542,21 +561,14 @@ class Terminal : AppCompatActivity() {
 
                             Spacer(modifier = Modifier.height(16.dp))
 
-                            LinearProgressIndicator(
-                                progress = { if (totalBytes > 0) downloadedBytes.toFloat() / totalBytes else 0f },
-                                modifier = Modifier.fillMaxWidth(0.8f),
+                            TuiProgressBar(
+                                progress = if (totalBytes > 0) downloadedBytes.toFloat() / totalBytes else null,
+                                widthChars = 22,
+                                color = OmarchyTokens.Cyan,
+                                showPercent = totalBytes > 0,
+                                fontSize = 12.sp,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             )
-
-                            if (totalBytes > 0) {
-                                val percent = (downloadedBytes.toFloat() / totalBytes * 100).toInt()
-
-                                Text(
-                                    text = "$percent%",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier =
-                                        Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                                )
-                            }
                         }
 
                         Text(

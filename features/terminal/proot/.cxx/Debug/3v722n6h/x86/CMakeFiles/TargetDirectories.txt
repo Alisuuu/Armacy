@@ -1,9 +1,0 @@
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/cli_obj.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/loader_64.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/proot.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/edit_cache.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/rebuild_cache.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/list_install_components.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/install.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/install/local.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/Debug/3v722n6h/x86/CMakeFiles/install/strip.dir

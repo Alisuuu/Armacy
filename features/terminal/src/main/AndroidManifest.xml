@@ -59,5 +59,12 @@
             android:name="com.rk.build.BuildActivity"
             android:exported="false"
             android:label="Build" />
+
+        <service android:name="com.rk.terminal.X11ServerService1" android:exported="false" android:process=":x11_1" />
+        <service android:name="com.rk.terminal.X11ServerService2" android:exported="false" android:process=":x11_2" />
+        <service android:name="com.rk.terminal.X11ServerService3" android:exported="false" android:process=":x11_3" />
+        <service android:name="com.rk.terminal.X11ServerService4" android:exported="false" android:process=":x11_4" />
+        <service android:name="com.rk.terminal.X11ServerService5" android:exported="false" android:process=":x11_5" />
+        <service android:name="com.rk.terminal.X11ServerService6" android:exported="false" android:process=":x11_6" />
     </application>
 </manifest>

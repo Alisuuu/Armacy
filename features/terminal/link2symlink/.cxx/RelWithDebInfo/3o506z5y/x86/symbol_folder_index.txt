@@ -1,1 +1,0 @@
-/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/build/intermediates/cxx/RelWithDebInfo/3o506z5y/obj/x86

@@ -237,3 +237,7 @@
 -keep,allowoptimization class androidx.compose.ui.graphics.colorspace.TransferParameters { *; }
 -keep,allowoptimization class androidx.compose.ui.graphics.colorspace.Rgb { *; }
 -keep class coil.util.** { *; }
+
+# Termux:X11 JNI & multi-process X11 services
+-keep class com.termux.x11.** { *; }
+-keep class com.rk.terminal.X11ServerService* { *; }

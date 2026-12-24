@@ -1,2 +1,0 @@
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/src/main/cpp/loader/assembly.S
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/.cxx/RelWithDebInfo/4b6h3o61/arm64-v8a/loader/loader-info.c.rule

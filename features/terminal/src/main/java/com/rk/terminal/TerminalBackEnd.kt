@@ -42,6 +42,7 @@ import com.rk.resources.drawables
 import com.rk.resources.getString
 import com.rk.resources.strings
 import com.rk.settings.Settings
+import com.rk.theme.OmarchyTokens
 import com.rk.settings.terminal.TerminalCursorStyle
 import com.rk.terminal.virtualkeys.SpecialButton
 import com.rk.utils.DialogHost
@@ -307,7 +308,11 @@ class TerminalBackEnd : TerminalViewClient, TerminalSessionClient {
         val id = DialogHost.nextId()
         DialogHost.push(
             DialogRequest(id = id, createdAt = System.currentTimeMillis(), cancelable = true) {
-                Surface(shape = MaterialTheme.shapes.large, tonalElevation = 1.dp) {
+                Surface(
+                    shape = OmarchyTokens.WindowShape,
+                    color = OmarchyTokens.WindowBg,
+                    border = OmarchyTokens.SubtleBorder,
+                ) {
                     Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.rk.resources.strings.omarchy_open_link),

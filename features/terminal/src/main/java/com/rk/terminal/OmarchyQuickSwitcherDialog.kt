@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -41,12 +43,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -59,6 +63,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.rk.App.Companion.themeManager
 import com.rk.events.AppEvent
 import com.rk.events.Events
+import com.rk.resources.drawables
 import com.rk.resources.strings
 import com.rk.settings.Settings
 import com.rk.theme.DYNAMIC_THEME_ID
@@ -167,12 +172,83 @@ fun OmarchyQuickSwitcherDialog(onDismiss: () -> Unit) {
 
                 when (activeTab) {
                     0 -> {
+                        // Theme Hero Preview using its PNG wallpaper
+                        val activeScheme = if (isDark) activeTheme.darkScheme else activeTheme.lightScheme
+                        Box(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                                    .height(94.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .border(1.dp, OmarchyTokens.Cyan.copy(alpha = 0.55f), RoundedCornerShape(10.dp)),
+                        ) {
+                            Image(
+                                painter = painterResource(activeTheme.defaultWallpaperRes ?: drawables.armacy_wallpaper),
+                                contentDescription = activeTheme.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            Box(
+                                modifier =
+                                    Modifier.fillMaxSize()
+                                        .background(
+                                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.68f)),
+                                            ),
+                                        ),
+                            )
+                            Row(
+                                modifier =
+                                    Modifier.align(Alignment.BottomStart)
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = activeTheme.name,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = "ATIVO · ${activeTheme.id}",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 9.5.sp,
+                                        color = OmarchyTokens.Cyan,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    listOf(
+                                        activeScheme.background,
+                                        activeScheme.primary,
+                                        activeScheme.secondary,
+                                        activeScheme.tertiary,
+                                    ).forEach { c ->
+                                        Box(
+                                            modifier =
+                                                Modifier.size(11.dp)
+                                                    .clip(CircleShape)
+                                                    .background(c)
+                                                    .border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
                         // Search bar
                         Row(
                             modifier =
                                 Modifier.fillMaxWidth()
                                     .background(OmarchyTokens.WindowBg)
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    .padding(horizontal = 12.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -218,74 +294,126 @@ fun OmarchyQuickSwitcherDialog(onDismiss: () -> Unit) {
                         LazyColumn(
                             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                             contentPadding = PaddingValues(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            itemsIndexed(filteredThemes, key = { idx, t -> "${t.id}_$idx" }) { _, theme ->
-                                val isSelected = Settings.theme != DYNAMIC_THEME_ID && activeTheme.id == theme.id
-                                val scheme = if (isDark) theme.darkScheme else theme.lightScheme
-                                Surface(
-                                    shape = OmarchyTokens.WindowShape,
-                                    color = if (isSelected) OmarchyTokens.ElevatedBg else OmarchyTokens.WindowBg,
-                                    border = OmarchyTokens.windowBorder(isSelected),
-                                    modifier =
-                                        Modifier.fillMaxWidth().clickable {
-                                            val old = currentTheme.value
-                                            Settings.theme = theme.id
-                                            Settings.theme_wallpaper = ""
-                                            selectedWallpaper = ""
-                                            theme.defaultOpacityPercent?.let {
-                                                Settings.terminal_bg_opacity = it
-                                                bgOpacity = it.toFloat()
-                                            }
-                                            theme.defaultBlurDp?.let {
-                                                Settings.terminal_bg_blur = it
-                                                bgBlur = it.toFloat()
-                                            }
-                                            themeManager.syncCurrentOmarchyState(theme.id, null)
-                                            scope.launch { Events.publish(AppEvent.ThemeChanged(theme, old)) }
-                                        },
+                            itemsIndexed(filteredThemes.chunked(2), key = { idx, row -> "${row.first().id}_$idx" }) { _, rowThemes ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            listOf(scheme.background, scheme.primary, scheme.secondary, scheme.tertiary).forEach { c ->
+                                    rowThemes.forEach { theme ->
+                                        val isSelected = Settings.theme != DYNAMIC_THEME_ID && activeTheme.id == theme.id
+                                        val scheme = if (isDark) theme.darkScheme else theme.lightScheme
+                                        val cardShape = RoundedCornerShape(10.dp)
+                                        Surface(
+                                            shape = cardShape,
+                                            color = if (isSelected) OmarchyTokens.ElevatedBg else OmarchyTokens.WindowBg,
+                                            border =
+                                                BorderStroke(
+                                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                                    color = if (isSelected) OmarchyTokens.Cyan else OmarchyTokens.BorderSubtle,
+                                                ),
+                                            modifier =
+                                                Modifier.weight(1f)
+                                                    .clip(cardShape)
+                                                    .clickable {
+                                                        val old = currentTheme.value
+                                                        Settings.theme = theme.id
+                                                        Settings.theme_wallpaper = ""
+                                                        selectedWallpaper = ""
+                                                        theme.defaultOpacityPercent?.let {
+                                                            Settings.terminal_bg_opacity = it
+                                                            bgOpacity = it.toFloat()
+                                                        }
+                                                        theme.defaultBlurDp?.let {
+                                                            Settings.terminal_bg_blur = it
+                                                            bgBlur = it.toFloat()
+                                                        }
+                                                        themeManager.syncCurrentOmarchyState(theme.id, null)
+                                                        scope.launch { Events.publish(AppEvent.ThemeChanged(theme, old)) }
+                                                    },
+                                        ) {
+                                            Column(modifier = Modifier.fillMaxWidth()) {
                                                 Box(
                                                     modifier =
-                                                        Modifier.size(12.dp)
-                                                            .background(c)
-                                                            .border(1.dp, OmarchyTokens.BorderInactive)
-                                                )
+                                                        Modifier.fillMaxWidth()
+                                                            .height(62.dp),
+                                                ) {
+                                                    Image(
+                                                        painter = painterResource(theme.defaultWallpaperRes ?: drawables.armacy_wallpaper),
+                                                        contentDescription = theme.name,
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                    )
+                                                    if (isSelected) {
+                                                        Surface(
+                                                            shape = CircleShape,
+                                                            color = OmarchyTokens.Cyan,
+                                                            modifier =
+                                                                Modifier.align(Alignment.TopEnd)
+                                                                    .padding(6.dp)
+                                                                    .size(18.dp),
+                                                        ) {
+                                                            Box(contentAlignment = Alignment.Center) {
+                                                                Text(
+                                                                    text = "✓",
+                                                                    fontSize = 10.sp,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = Color.Black,
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                Column(
+                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 7.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                                                ) {
+                                                    Text(
+                                                        text = theme.name,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontSize = 11.5.sp,
+                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                                        color = if (isSelected) OmarchyTokens.Cyan else OmarchyTokens.TextPrimary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                                    ) {
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                            listOf(
+                                                                scheme.background,
+                                                                scheme.primary,
+                                                                scheme.secondary,
+                                                                scheme.tertiary,
+                                                            ).forEach { c ->
+                                                                Box(
+                                                                    modifier =
+                                                                        Modifier.size(9.dp)
+                                                                            .clip(CircleShape)
+                                                                            .background(c)
+                                                                            .border(0.8.dp, OmarchyTokens.BorderInactive, CircleShape),
+                                                                )
+                                                            }
+                                                        }
+                                                        if (theme.backgrounds.isNotEmpty()) {
+                                                            Text(
+                                                                text = "${theme.backgrounds.size}wp",
+                                                                fontFamily = FontFamily.Monospace,
+                                                                fontSize = 9.5.sp,
+                                                                color = OmarchyTokens.TextMuted,
+                                                            )
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Text(
-                                            text = theme.name,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 12.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (isSelected) OmarchyTokens.Cyan else OmarchyTokens.TextPrimary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        if (theme.backgrounds.isNotEmpty()) {
-                                            Text(
-                                                text = "${theme.backgrounds.size}wp",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 10.sp,
-                                                color = OmarchyTokens.TextMuted,
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                        }
-                                        if (isSelected) {
-                                            Text(
-                                                text = "●",
-                                                fontSize = 11.sp,
-                                                color = OmarchyTokens.Green,
-                                            )
-                                        }
+                                    }
+                                    if (rowThemes.size == 1) {
+                                        Spacer(modifier = Modifier.weight(1f))
                                     }
                                 }
                             }

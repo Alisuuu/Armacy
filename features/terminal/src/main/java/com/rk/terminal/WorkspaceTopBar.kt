@@ -139,6 +139,10 @@ fun WorkspaceTopBar(
 
     if (showExitConfirm) {
         AlertDialog(
+            shape = OmarchyTokens.DialogShape,
+            containerColor = OmarchyTokens.WindowBg,
+            titleContentColor = OmarchyTokens.TextPrimary,
+            textContentColor = OmarchyTokens.TextSecondary,
             onDismissRequest = { showExitConfirm = false },
             title = { Text(text = stringResource(strings.confirm_exit)) },
             confirmButton = {
@@ -308,16 +312,15 @@ fun WorkspaceTopBar(
                         lastStatus = newStatus
                     }
                 }
-                var wasGradleProcRunning by remember { mutableStateOf(false) }
-                LaunchedEffect(gradleRunning) {
-                    if (wasGradleProcRunning && !gradleRunning && BuildRunner.status.value == BuildRunner.Status.IDLE) {
-                        AppNotificationCenter.push(
-                            title = strings.omarchy_notif_proc_done.getString(),
-                            detail = GradleMonitor.liveSummary,
-                            level = NotificationLevel.SUCCESS,
-                        )
-                    }
-                    wasGradleProcRunning = gradleRunning
+                var lastGradlePhase by remember { mutableStateOf(GradleMonitor.phase) }
+                val currentGradlePhase = GradleMonitor.phase
+                LaunchedEffect(currentGradlePhase) {
+                    AppNotificationCenter.onGradlePhaseTransition(
+                        lastGradlePhase,
+                        currentGradlePhase,
+                        GradleMonitor.liveSummary,
+                    )
+                    lastGradlePhase = currentGradlePhase
                 }
 
                 val unreadCount = AppNotificationCenter.unreadCount
@@ -529,7 +532,7 @@ fun TerminalSessionsBottomBar(
                             onClick = {
                                 scope.launch {
                                     terminalActivity.changeSession(sessId)
-                                    WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+                                    TilingManager.focusOrOpenSingle(WorkspaceMode.TERMINAL)
                                 }
                             },
                             shape = OmarchyTokens.ModuleShape,
@@ -633,6 +636,116 @@ fun TerminalSessionsBottomBar(
                         }
                     }
 
+                    // Abas de Apps/Workspaces do topo abertos (Files, Editor, Build, Dev, Web, Apps, Store)
+                    WorkspaceState.openModeTabs.forEach { mode ->
+                        val isCurrent =
+                            WorkspaceState.currentMode == mode &&
+                                (mode != WorkspaceMode.GUI || WorkspaceState.activeAppTabId == null)
+                        Surface(
+                            onClick = {
+                                if (mode == WorkspaceMode.GUI) {
+                                    WorkspaceState.activeAppTabId = null
+                                }
+                                TilingManager.focusOrOpenSingle(mode)
+                            },
+                            shape = OmarchyTokens.ModuleShape,
+                            color = if (isCurrent) OmarchyTokens.ElevatedBg else OmarchyTokens.WindowBg,
+                            border = OmarchyTokens.windowBorder(isCurrent),
+                            modifier = Modifier.height(28.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 8.dp, end = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier =
+                                        Modifier.size(5.dp)
+                                            .clip(CircleShape)
+                                            .background(if (isCurrent) OmarchyTokens.Blue else OmarchyTokens.TextMuted),
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = mode.displayName.lowercase(),
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isCurrent) OmarchyTokens.TextPrimary else OmarchyTokens.TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(end = 2.dp).widthIn(max = 110.dp),
+                                )
+                                IconButton(
+                                    onClick = { WorkspaceState.closeModeTab(mode) },
+                                    modifier = Modifier.size(22.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(strings.omarchy_close_tab),
+                                        modifier = Modifier.size(12.dp),
+                                        tint = OmarchyTokens.TextSecondary,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Abas de Apps abertos (OWL / X11 / AppImage) — barra de tarefas unificada
+                    WorkspaceState.openAppTabs.forEach { tab ->
+                        val isCurrent =
+                            WorkspaceState.currentMode == WorkspaceMode.GUI &&
+                                WorkspaceState.activeAppTabId == tab.id
+                        val dotColor =
+                            when {
+                                isCurrent && tab.isX11 -> OmarchyTokens.Green
+                                isCurrent -> OmarchyTokens.Cyan
+                                else -> OmarchyTokens.TextMuted
+                            }
+                        Surface(
+                            onClick = {
+                                WorkspaceState.activeAppTabId = tab.id
+                                TilingManager.focusOrOpenSingle(WorkspaceMode.GUI)
+                            },
+                            shape = OmarchyTokens.ModuleShape,
+                            color = if (isCurrent) OmarchyTokens.ElevatedBg else OmarchyTokens.WindowBg,
+                            border = OmarchyTokens.windowBorder(isCurrent),
+                            modifier = Modifier.height(28.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 8.dp, end = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier =
+                                        Modifier.size(5.dp)
+                                            .clip(CircleShape)
+                                            .background(dotColor),
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = tab.title,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isCurrent) OmarchyTokens.TextPrimary else OmarchyTokens.TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(end = 2.dp).widthIn(max = 132.dp),
+                                )
+                                IconButton(
+                                    onClick = { WorkspaceState.closeAppTab(tab.id, context) },
+                                    modifier = Modifier.size(22.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(strings.omarchy_close_tab),
+                                        modifier = Modifier.size(12.dp),
+                                        tint = OmarchyTokens.TextSecondary,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // Nova Sessão (+)
                     Surface(
                         onClick = {
@@ -681,6 +794,9 @@ private fun WorkspaceModeChip(mode: WorkspaceMode, index: Int) {
             if (mode == WorkspaceMode.HOME) {
                 WorkspaceState.currentMode = WorkspaceMode.HOME
             } else {
+                if (mode == WorkspaceMode.GUI) {
+                    WorkspaceState.activeAppTabId = null
+                }
                 TilingManager.focusOrOpenSingle(mode)
             }
         },
@@ -744,6 +860,7 @@ private fun OmarchyCalendarDialog(
         }
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val context = androidx.compose.ui.platform.LocalContext.current
     val notifications = AppNotificationCenter.items
     Dialog(
         onDismissRequest = onDismiss,
@@ -967,7 +1084,72 @@ private fun OmarchyCalendarDialog(
                                 )
                             }
                         }
-                        if (notifications.isEmpty()) {
+                        if (GradleMonitor.isAnyBuildRunning) {
+                            Surface(
+                                onClick = {
+                                    WorkspaceState.currentMode = WorkspaceMode.BUILD
+                                    onDismiss()
+                                    if (
+                                        BuildRunner.status.value == BuildRunner.Status.RUNNING ||
+                                            BuildRunner.logger.lines.value.isNotEmpty() ||
+                                            GradleMonitor.recentLogs.isNotEmpty()
+                                    ) {
+                                        com.rk.build.BuildActivity.start(
+                                            context,
+                                            WorkspaceState.activeProjectDir,
+                                            openLogsOnly = true,
+                                        )
+                                    }
+                                },
+                                shape = OmarchyTokens.WindowShape,
+                                color = OmarchyTokens.WindowBg,
+                                border = BorderStroke(1.dp, OmarchyTokens.Yellow.copy(alpha = 0.7f)),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        val pct = GradleMonitor.progressPercent?.let { " · $it%" } ?: ""
+                                        Text(
+                                            text = "${stringResource(strings.gradle_running_banner)}$pct",
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            color = OmarchyTokens.Yellow,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = GradleMonitor.liveSummary,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 10.sp,
+                                            color = OmarchyTokens.TextSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Surface(
+                                        onClick = { GradleMonitor.stopAllGradle() },
+                                        shape = OmarchyTokens.TagShape,
+                                        color = OmarchyTokens.PanelBg,
+                                        border = BorderStroke(1.dp, OmarchyTokens.Red.copy(alpha = 0.6f)),
+                                    ) {
+                                        Text(
+                                            text = stringResource(strings.omarchy_cancel_btn),
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 9.5.sp,
+                                            color = OmarchyTokens.Red,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (notifications.isEmpty() && !GradleMonitor.isAnyBuildRunning) {
                             Text(
                                 text = stringResource(strings.omarchy_no_notifications),
                                 fontFamily = FontFamily.Monospace,
@@ -985,6 +1167,25 @@ private fun OmarchyCalendarDialog(
                                         NotificationLevel.INFO -> OmarchyTokens.Cyan
                                     }
                                 Surface(
+                                    onClick = {
+                                        notif.targetMode?.let { mode ->
+                                            WorkspaceState.currentMode = mode
+                                            onDismiss()
+                                            if (
+                                                mode == WorkspaceMode.BUILD &&
+                                                    (BuildRunner.status.value == BuildRunner.Status.RUNNING ||
+                                                        BuildRunner.logger.lines.value.isNotEmpty() ||
+                                                        GradleMonitor.recentLogs.isNotEmpty())
+                                            ) {
+                                                com.rk.build.BuildActivity.start(
+                                                    context,
+                                                    WorkspaceState.activeProjectDir,
+                                                    openLogsOnly = true,
+                                                )
+                                            }
+                                        }
+                                    },
+                                    enabled = notif.targetMode != null,
                                     shape = OmarchyTokens.WindowShape,
                                     color = OmarchyTokens.WindowBg,
                                     border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),

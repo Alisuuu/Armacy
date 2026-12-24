@@ -1,3 +1,0 @@
-/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/.cxx/Debug/28p1t6c6/x86/CMakeFiles/link2symlink.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/.cxx/Debug/28p1t6c6/x86/CMakeFiles/edit_cache.dir
-/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/.cxx/Debug/28p1t6c6/x86/CMakeFiles/rebuild_cache.dir

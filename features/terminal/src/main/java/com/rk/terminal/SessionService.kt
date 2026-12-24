@@ -46,6 +46,8 @@ class SessionService : Service() {
     private val restoreScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var daemonRunning = false
 
+    fun getSession(id: SessionId): TerminalSession? = sessions[id]
+
     inner class SessionBinder : Binder() {
         fun getService(): SessionService {
             return this@SessionService
@@ -232,6 +234,7 @@ class SessionService : Service() {
     }
 
     override fun onDestroy() {
+        GradleMonitor.attachSessionService(null)
         sessions.forEach { s -> s.value.finishIfRunning() }
         sessions.clear()
         sessionWorkDirs.clear()
@@ -260,6 +263,7 @@ class SessionService : Service() {
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate() {
         super.onCreate()
+        GradleMonitor.attachSessionService(this)
         createNotificationChannel()
         val notification = createNotification()
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -309,6 +313,10 @@ class SessionService : Service() {
                     wakeLock?.acquire()
                 }
                 updateNotification()
+            }
+
+            "ACTION_CANCEL_BUILD" -> {
+                GradleMonitor.stopAllGradle()
             }
         }
         return START_NOT_STICKY
@@ -392,6 +400,77 @@ class SessionService : Service() {
             notificationManager.notify(1, notification)
         }
             .onFailure { it.printStackTrace() }
+    }
+
+    fun updateBuildNotification(
+        phase: GradlePhase,
+        summary: String,
+        progressPercent: Int?,
+        elapsedSec: Long,
+    ) {
+        runCatching {
+            val isRunning = phase == GradlePhase.CONFIGURING || phase == GradlePhase.EXECUTING
+            if (!isRunning && phase != GradlePhase.SUCCESS && phase != GradlePhase.FAILED) {
+                notificationManager.cancel(2)
+                return
+            }
+
+            val openIntent =
+                Intent(this, Terminal::class.java).apply {
+                    putExtra("open_build", true)
+                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
+            val openPendingIntent =
+                PendingIntent.getActivity(
+                    this,
+                    10,
+                    openIntent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+
+            val title =
+                when (phase) {
+                    GradlePhase.CONFIGURING,
+                    GradlePhase.EXECUTING -> {
+                        val mins = elapsedSec / 60
+                        val secs = elapsedSec % 60
+                        val timer = String.format(java.util.Locale.US, "%02d:%02d", mins, secs)
+                        "${strings.omarchy_notif_gradle_started.getString()} · $timer"
+                    }
+                    GradlePhase.SUCCESS -> strings.omarchy_notif_gradle_done.getString()
+                    GradlePhase.FAILED -> strings.omarchy_notif_gradle_failed.getString()
+                    else -> strings.omarchy_notif_gradle_started.getString()
+                }
+
+            val builder =
+                NotificationCompat.Builder(this, CHANNEL_ID)
+                    .setContentTitle(title)
+                    .setContentText(summary)
+                    .setSmallIcon(drawables.build)
+                    .setContentIntent(openPendingIntent)
+                    .setOnlyAlertOnce(true)
+                    .setOngoing(isRunning)
+                    .setAutoCancel(!isRunning)
+
+            if (isRunning) {
+                builder.setProgress(100, progressPercent ?: 0, progressPercent == null)
+                val cancelIntent = Intent(this, SessionService::class.java).apply { action = "ACTION_CANCEL_BUILD" }
+                val cancelPending =
+                    PendingIntent.getService(
+                        this,
+                        11,
+                        cancelIntent,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    )
+                builder.addAction(
+                    NotificationCompat.Action.Builder(null, strings.omarchy_cancel_btn.getString(), cancelPending).build()
+                )
+            } else {
+                builder.setProgress(0, 0, false)
+            }
+
+            notificationManager.notify(2, builder.build())
+        }
     }
 
     private fun getNotificationContentText(wakelock: Boolean): String {

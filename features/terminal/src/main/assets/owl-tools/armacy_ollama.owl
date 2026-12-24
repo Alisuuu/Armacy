@@ -135,7 +135,7 @@ except Exception:
     }
 
     if tab == "chat" {
-      Text { text: "inline prompt (model: ${activeModel != '' ? activeModel : 'tap use in chat'})"; style: title }
+      Text { text: "inline prompt (model: ${activeModel != \"\" ? activeModel : \"tap use in chat\"})"; style: title }
       Input { placeholder: "Ask anything or paste code..."; text: promptField; onChange: promptTxt = value; onSubmit: promptTxt = value }
       Row { gap: 8
         Button {
@@ -188,7 +188,7 @@ with open(os.path.expanduser("~/.cache/armacy-ollama-chat.txt"), "w") as f:
           Text { text: "import local .gguf"; style: title }
           Button {
             text: "import from /sdcard/Download"
-            onTap: terminal("ls -lh /sdcard/Download/*.gguf 2>/dev/null && read -p 'GGUF filename: ' f && echo \"FROM /sdcard/Download/$f\" > /tmp/Modelfile && ollama create \"${f%.gguf}\" -f /tmp/Modelfile || echo 'No .gguf files in /sdcard/Download'", "import gguf")
+            onTap: terminal("ls -lh /sdcard/Download/*.gguf 2>/dev/null && read -p 'GGUF filename: ' f && echo \"FROM /sdcard/Download/$f\" > /tmp/Modelfile && ollama create \"$(basename \"$f\" .gguf)\" -f /tmp/Modelfile || echo 'No .gguf files in /sdcard/Download'", "import gguf")
           }
         }
       }

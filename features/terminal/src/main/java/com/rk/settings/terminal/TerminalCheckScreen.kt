@@ -27,11 +27,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.rk.components.compose.preferences.base.PreferenceGroup
 import com.rk.components.compose.preferences.base.PreferenceLayout
 import com.rk.components.compose.preferences.base.PreferenceTemplate
 import com.rk.icons.LucideCircleQuestionMark
 import com.rk.resources.strings
+import com.rk.theme.OmarchyTokens
+import com.rk.theme.TuiProgressBar
 import com.rk.theme.greenStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -169,10 +172,11 @@ private fun StatusIcon(status: CheckStatus) {
             }
 
             CheckStatus.LOADING -> {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 4.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                TuiProgressBar(
+                    widthChars = 6,
+                    color = OmarchyTokens.Cyan,
+                    showPercent = false,
+                    fontSize = 10.sp,
                 )
             }
 

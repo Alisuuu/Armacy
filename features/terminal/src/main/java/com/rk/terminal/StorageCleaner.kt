@@ -1,6 +1,10 @@
 package com.rk.terminal
 
+import android.content.Context
+import android.os.StatFs
+import com.rk.file.sandboxDir
 import com.rk.file.sandboxHomeDir
+import com.rk.resources.strings
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +19,27 @@ data class GradleStorageStats(
     val totalBytes: Long,
     val gradleBytes: Long,
     val workspaceBytes: Long,
+)
+
+data class StorageCategoryEntry(
+    val id: String,
+    val labelRes: Int,
+    val bytes: Long,
+    val cleanable: Boolean,
+)
+
+data class EnvironmentStorageReport(
+    val totalEnvBytes: Long,
+    val deviceFreeBytes: Long,
+    val deviceTotalBytes: Long,
+    val categories: List<StorageCategoryEntry>,
+    val workspaceEntries: List<WorkspaceCacheEntry> = emptyList(),
+)
+
+data class WorkspaceCacheEntry(
+    val name: String,
+    val path: String,
+    val bytes: Long,
 )
 
 object StorageCleaner {
@@ -50,6 +75,159 @@ object StorageCleaner {
                 gradleBytes = gradleBytes,
                 workspaceBytes = workspaceBytes,
             )
+        }
+
+    suspend fun analyzeEnvironmentStorage(context: Context): EnvironmentStorageReport =
+        withContext(Dispatchers.IO) {
+            val home = sandboxHomeDir()
+            val sandbox = sandboxDir()
+            val stat = runCatching { StatFs(sandbox.absolutePath) }.getOrNull()
+            val freeBytes = stat?.availableBytes ?: 0L
+            val totalBytes = stat?.totalBytes ?: 0L
+
+            val gradleBytes = dirSize(File(home, ".gradle"))
+            val wsBytes = dirSize(File(home, ".cache/azterm"))
+            val cacheTotal = dirSize(File(home, ".cache"))
+            val otherCacheBytes = (cacheTotal - wsBytes).coerceAtLeast(0L)
+            val aptBytes =
+                dirSize(File(sandbox, "var/cache/apt/archives")) +
+                    dirSize(File(sandbox, "var/lib/apt/lists"))
+            val pkgMgrBytes =
+                dirSize(File(home, ".npm")) +
+                    dirSize(File(home, ".cargo/registry")) +
+                    dirSize(File(home, ".cargo-target"))
+            val tmpBytes =
+                dirSize(File(sandbox, "tmp")) +
+                    dirSize(File(home, ".local/share/Trash"))
+            val appCacheBytes = dirSize(context.cacheDir) + dirSize(context.codeCacheDir)
+            val rootfsBytes = dirSize(File(sandbox, "usr")) + dirSize(File(sandbox, "opt"))
+
+            val categories =
+                listOf(
+                        StorageCategoryEntry("gradle", strings.storage_cat_gradle, gradleBytes, true),
+                        StorageCategoryEntry("workspaces", strings.storage_cat_workspaces, wsBytes, true),
+                        StorageCategoryEntry("cache", strings.storage_cat_cache, otherCacheBytes, true),
+                        StorageCategoryEntry("apt", strings.storage_cat_apt, aptBytes, true),
+                        StorageCategoryEntry("pkg_mgr", strings.storage_cat_pkg_managers, pkgMgrBytes, true),
+                        StorageCategoryEntry("tmp", strings.storage_cat_tmp, tmpBytes, true),
+                        StorageCategoryEntry("app_cache", strings.storage_cat_app_cache, appCacheBytes, true),
+                        StorageCategoryEntry("rootfs", strings.storage_cat_rootfs, rootfsBytes, false),
+                    )
+                    .filter { it.bytes > 0L }
+                    .sortedByDescending { it.bytes }
+
+            val wsDir = File(home, ".cache/azterm")
+            val workspaceEntries =
+                wsDir.listFiles()
+                    ?.filter { it.isDirectory && it.name != "keystore" }
+                    ?.map { child ->
+                        WorkspaceCacheEntry(
+                            name = child.name,
+                            path = child.absolutePath,
+                            bytes = dirSize(child),
+                        )
+                    }
+                    ?.filter { it.bytes > 0L }
+                    ?.sortedByDescending { it.bytes }
+                    ?: emptyList()
+
+            EnvironmentStorageReport(
+                totalEnvBytes = categories.sumOf { it.bytes },
+                deviceFreeBytes = freeBytes,
+                deviceTotalBytes = totalBytes,
+                categories = categories,
+                workspaceEntries = workspaceEntries,
+            )
+        }
+
+    suspend fun cleanCategory(categoryId: String, context: Context, projectDir: File? = null): Long =
+        withContext(Dispatchers.IO) {
+            val home = sandboxHomeDir()
+            val sandbox = sandboxDir()
+            when (categoryId) {
+                "gradle" -> cleanDeepStorage(projectDir = projectDir, cleanProjectBuild = true, context = null, cleanExtraCaches = false).bytesFreed
+                "workspaces" -> {
+                    val dir = File(home, ".cache/azterm")
+                    var freed = 0L
+                    dir.listFiles()?.forEach { child ->
+                        if (child.name != "keystore") {
+                            val sz = dirSize(child)
+                            if (runCatching { child.deleteRecursively() }.getOrDefault(false)) freed += sz
+                        }
+                    }
+                    freed
+                }
+                "cache" -> {
+                    val dir = File(home, ".cache")
+                    var freed = 0L
+                    dir.listFiles()?.forEach { child ->
+                        if (child.name != "azterm") {
+                            val sz = dirSize(child)
+                            if (runCatching { child.deleteRecursively() }.getOrDefault(false)) freed += sz
+                        }
+                    }
+                    freed
+                }
+                "apt" -> {
+                    var freed = 0L
+                    val archives = File(sandbox, "var/cache/apt/archives")
+                    archives.listFiles()?.forEach { f ->
+                        if (f.isFile && f.name.endsWith(".deb")) {
+                            val sz = f.length()
+                            if (f.delete()) freed += sz
+                        }
+                    }
+                    listOf(File(sandbox, "var/cache/apt/pkgcache.bin"), File(sandbox, "var/cache/apt/srcpkgcache.bin")).forEach { f ->
+                        if (f.isFile) {
+                            val sz = f.length()
+                            if (f.delete()) freed += sz
+                        }
+                    }
+                    freed
+                }
+                "pkg_mgr" -> {
+                    var freed = 0L
+                    listOf(
+                            File(home, ".npm/_cacache"),
+                            File(home, ".cargo/registry/cache"),
+                            File(home, ".cargo-target"),
+                        )
+                        .forEach { target ->
+                            if (target.exists()) {
+                                val sz = dirSize(target)
+                                if (runCatching { target.deleteRecursively() }.getOrDefault(false)) freed += sz
+                            }
+                        }
+                    freed
+                }
+                "tmp" -> {
+                    var freed = 0L
+                    val tmp = File(sandbox, "tmp")
+                    tmp.listFiles()?.forEach { f ->
+                        if (f.name != ".X11-unix" && f.name != ".X1-lock" && f.name != "xdg") {
+                            val sz = dirSize(f)
+                            if (runCatching { f.deleteRecursively() }.getOrDefault(false)) freed += sz
+                        }
+                    }
+                    val trash = File(home, ".local/share/Trash")
+                    if (trash.exists()) {
+                        val sz = dirSize(trash)
+                        if (runCatching { trash.deleteRecursively() }.getOrDefault(false)) freed += sz
+                    }
+                    freed
+                }
+                "app_cache" -> {
+                    var freed = 0L
+                    listOf(context.cacheDir, context.codeCacheDir).forEach { dir ->
+                        dir.listFiles()?.forEach { child ->
+                            val sz = dirSize(child)
+                            if (runCatching { child.deleteRecursively() }.getOrDefault(false)) freed += sz
+                        }
+                    }
+                    freed
+                }
+                else -> 0L
+            }
         }
 
     /**
@@ -270,6 +448,8 @@ object StorageCleaner {
     suspend fun cleanDeepStorage(
         projectDir: File? = null,
         cleanProjectBuild: Boolean = true,
+        context: Context? = null,
+        cleanExtraCaches: Boolean = true,
     ): StorageCleanResult =
         withContext(Dispatchers.IO) {
             var totalFreed = 0L
@@ -361,6 +541,50 @@ object StorageCleaner {
                             totalFreed += sz
                         }
                     }
+            }
+
+            // 7. Limpar caches extras do ambiente (APT, .cache, NPM/Cargo, /tmp, Lixeira e cache do app)
+            if (cleanExtraCaches) {
+                val sandbox = sandboxDir()
+                val aptArchives = File(sandbox, "var/cache/apt/archives")
+                aptArchives.listFiles()?.forEach { f ->
+                    if (f.isFile && f.name.endsWith(".deb")) {
+                        val sz = f.length()
+                        if (f.delete()) totalFreed += sz
+                    }
+                }
+                File(home, ".cache").listFiles()?.forEach { child ->
+                    if (child.name != "azterm") {
+                        val sz = dirSize(child)
+                        if (runCatching { child.deleteRecursively() }.getOrDefault(false)) totalFreed += sz
+                    }
+                }
+                listOf(
+                        File(home, ".npm/_cacache"),
+                        File(home, ".cargo/registry/cache"),
+                        File(home, ".cargo-target"),
+                        File(home, ".local/share/Trash"),
+                    )
+                    .forEach { target ->
+                        if (target.exists()) {
+                            val sz = dirSize(target)
+                            if (runCatching { target.deleteRecursively() }.getOrDefault(false)) totalFreed += sz
+                        }
+                    }
+                File(sandbox, "tmp").listFiles()?.forEach { f ->
+                    if (f.name != ".X11-unix" && f.name != ".X1-lock" && f.name != "xdg") {
+                        val sz = dirSize(f)
+                        if (runCatching { f.deleteRecursively() }.getOrDefault(false)) totalFreed += sz
+                    }
+                }
+                if (context != null) {
+                    listOf(context.cacheDir, context.codeCacheDir).forEach { dir ->
+                        dir.listFiles()?.forEach { child ->
+                            val sz = dirSize(child)
+                            if (runCatching { child.deleteRecursively() }.getOrDefault(false)) totalFreed += sz
+                        }
+                    }
+                }
             }
 
             ensureGradlePolicyFiles()

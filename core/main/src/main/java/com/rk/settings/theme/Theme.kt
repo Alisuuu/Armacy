@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import com.rk.theme.TuiProgressBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -1174,6 +1175,10 @@ internal fun InstallThemeUrlDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isInstalling) onDismiss() },
+        shape = OmarchyTokens.WindowShape,
+        containerColor = OmarchyTokens.WindowBg,
+        titleContentColor = OmarchyTokens.TextPrimary,
+        textContentColor = OmarchyTokens.TextSecondary,
         title = { Text(text = stringResource(strings.omarchy_install_url_title)) },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -1220,8 +1225,8 @@ internal fun InstallThemeUrlDialog(
                 },
             ) {
                 if (isInstalling) {
-                    Row {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TuiProgressBar(widthChars = 8, showPercent = false, fontSize = 10.sp)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(strings.omarchy_installing))
                     }
@@ -1259,7 +1264,12 @@ fun DayNightDialog(showBottomSheet: MutableState<Boolean>, context: Context) {
         )
 
     if (showBottomSheet.value) {
-        ModalBottomSheet(onDismissRequest = { showBottomSheet.value = false }, sheetState = bottomSheetState) {
+        ModalBottomSheet(
+            onDismissRequest = { showBottomSheet.value = false },
+            sheetState = bottomSheetState,
+            shape = OmarchyTokens.WindowShape,
+            containerColor = OmarchyTokens.WindowBg,
+        ) {
             BottomSheetContent(
                 title = { Text(text = stringResource(id = strings.theme_mode)) },
                 buttons = {

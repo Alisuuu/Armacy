@@ -63,13 +63,6 @@ fun SettingsAppScreen(activity: SettingsActivity, navController: NavController) 
             )
 
             SettingsItem(
-                label = stringResource(strings.check_for_updates),
-                description = stringResource(strings.check_for_updates_desc),
-                default = Settings.check_for_update,
-                sideEffect = { Settings.check_for_update = it },
-            )
-
-            SettingsItem(
                 label = stringResource(strings.fullscreen),
                 description = stringResource(strings.fullscreen_desc),
                 default = Settings.fullscreen,

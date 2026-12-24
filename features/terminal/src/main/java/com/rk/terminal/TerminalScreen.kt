@@ -126,6 +126,9 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
     LaunchedEffect(Unit) {
         LinuxMonitor.startMonitoring()
         GradleMonitor.startMonitoring()
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            X11ProcessPool.ensureStarted(terminalActivity, 1)
+        }
         WorkspaceState.updateProjectContext(
             terminalActivity.explorerPath.ifBlank { "/sdcard/Download/dev/azterm/projeto" }
         )
@@ -140,7 +143,7 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                 file = targetFileToEdit,
                 context = LocalContext.current,
                 onDismissRequest = { editorFileToOpen = null },
-                onRunInTerminal = { cmd -> terminalView.get()?.mTermSession?.write("$cmd\n") },
+                onRunInTerminal = { cmd -> dispatchTerminalCommand(terminalActivity, scope, "$cmd\n", "Run") },
             )
         }
 
@@ -251,10 +254,7 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                                         FileExplorerWorkspacePanel(
                                             terminalActivity = terminalActivity,
                                             scope = scope,
-                                            onRunInTerminal = { cmd ->
-                                                val s = terminalView.get()?.mTermSession
-                                                if (s != null) s.write(cmd) else WorkspaceState.pendingTerminalCommand = cmd
-                                            },
+                                            onRunInTerminal = { cmd -> dispatchTerminalCommand(terminalActivity, scope, cmd, "Arquivos") },
                                         )
                                     }
                                     WorkspaceMode.EDITOR -> {
@@ -263,7 +263,7 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                                             context = LocalContext.current,
                                             onClose = { TilingManager.closeWindow(tile.id) },
                                             onRunInTerminal = { cmd ->
-                                                terminalView.get()?.mTermSession?.write("$cmd\n")
+                                                dispatchTerminalCommand(terminalActivity, scope, "$cmd\n", "Editor")
                                                 TilingManager.focusOrOpenSingle(WorkspaceMode.TERMINAL)
                                             },
                                             onToggleSplit = { TilingManager.showLauncher = true },
@@ -273,10 +273,7 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                                         BuildWorkspacePanel(
                                             terminalActivity = terminalActivity,
                                             scope = scope,
-                                            onRunInTerminal = { cmd ->
-                                                val s = terminalView.get()?.mTermSession
-                                                if (s != null) s.write(cmd) else WorkspaceState.pendingTerminalCommand = cmd
-                                            },
+                                            onRunInTerminal = { cmd -> dispatchTerminalCommand(terminalActivity, scope, cmd, "Gradle") },
                                         )
                                     }
                                     WorkspaceMode.DESIGN -> {
@@ -287,7 +284,18 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                                         )
                                     }
                                     WorkspaceMode.GUI -> {
-                                        GuiAppsPanel(scope = scope, terminalActivity = terminalActivity)
+                                        GuiAppsPanel(
+                                            scope = scope,
+                                            terminalActivity = terminalActivity,
+                                            onRunInTerminal = { cmd -> dispatchTerminalCommand(terminalActivity, scope, cmd, "GUI") },
+                                        )
+                                    }
+                                    WorkspaceMode.STORE -> {
+                                        StoreWorkspacePanel(
+                                            scope = scope,
+                                            terminalActivity = terminalActivity,
+                                            onRunInTerminal = { cmd -> dispatchTerminalCommand(terminalActivity, scope, cmd, "Loja") },
+                                        )
                                     }
                                     WorkspaceMode.WEB -> {
                                         WebBrowserPanel()
@@ -296,10 +304,7 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                                         DevToolsPanel(
                                             terminalActivity = terminalActivity,
                                             scope = scope,
-                                            onRunInTerminal = { cmd ->
-                                                val s = terminalView.get()?.mTermSession
-                                                if (s != null) s.write(cmd) else WorkspaceState.pendingTerminalCommand = cmd
-                                            },
+                                            onRunInTerminal = { cmd -> dispatchTerminalCommand(terminalActivity, scope, cmd, "DevTools") },
                                         )
                                     }
                                     WorkspaceMode.HOME -> Unit
@@ -310,6 +315,53 @@ fun TerminalScreenInternal(modifier: Modifier = Modifier, terminalActivity: Term
                 }
             }
         }
+    }
+}
+
+private fun dispatchTerminalCommand(
+    terminalActivity: Terminal,
+    scope: CoroutineScope,
+    cmd: String,
+    tabTitle: String = "Terminal",
+) {
+    val switchToTerminal = tabTitle != "GUI" && !cmd.contains("DISPLAY=:")
+    val binder = terminalActivity.sessionBinder?.get()
+    if (binder == null) {
+        WorkspaceState.pendingTerminalCommand = cmd
+        if (switchToTerminal) WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+        return
+    }
+    if (cmd.endsWith("\n")) {
+        runScriptInNewSession(
+            title = tabTitle,
+            cmd = cmd.trimEnd('\n'),
+            terminalActivity = terminalActivity,
+            coroutineScope = scope,
+            targetDir = WorkspaceState.activeProjectDir,
+        )
+        if (switchToTerminal) WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+        return
+    }
+    // Comando parcial (ex.: "git clone " ou "bash gradlew "): abre nova aba e preenche sem executar
+    val svc = binder.getService()
+    var sessionName = tabTitle
+    var counter = 2
+    while (sessionName in svc.sessionList) {
+        sessionName = "$tabTitle #$counter"
+        counter++
+    }
+    scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+        val info =
+            binder.createSession(
+                id = sessionName,
+                client = TerminalBackEnd(),
+                activity = terminalActivity,
+                cwd = WorkspaceState.activeProjectDir,
+            )
+        terminalActivity.changeSession(info.id)
+        if (switchToTerminal) WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+        kotlinx.coroutines.delay(450)
+        info.session.write(cmd)
     }
 }
 
@@ -326,9 +378,10 @@ private fun ColumnScope.TerminalView(
     val pendingCmd = WorkspaceState.pendingTerminalCommand
     LaunchedEffect(pendingCmd) {
         if (!pendingCmd.isNullOrBlank()) {
-            repeat(25) {
+            repeat(80) {
                 val sess = terminalView.get()?.mTermSession
                 if (sess != null) {
+                    kotlinx.coroutines.delay(500)
                     sess.write(pendingCmd)
                     WorkspaceState.pendingTerminalCommand = null
                     return@LaunchedEffect

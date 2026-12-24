@@ -15,3 +15,7 @@ build_full.log
 changes.txt
 DESIGN.md
 
+
+.cxx/
+*/.cxx/
+*/*/.cxx/

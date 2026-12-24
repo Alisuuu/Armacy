@@ -75,7 +75,7 @@ print(json.dumps({"parent": os.path.dirname(d.rstrip("/")) or "/", "dirs": dirs[
     if len((listing ?? {}).dirs ?? []) > 0 {
       Text { text: "folders"; style: title }
       Row { gap: 6
-        for dr in ((listing ?? {}).dirs ?? []).slice(0, 6) key dr.path {
+        for dr in take((listing ?? {}).dirs ?? [], 6) key dr.path {
           Button { text: "${dr.name}/"; onTap: dirPath = dr.path }
         }
       }

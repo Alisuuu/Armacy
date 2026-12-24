@@ -137,7 +137,7 @@ print(json.dumps({"ok": True, "branch": br, "status": st[:40], "log": lg, "branc
             padding: 10
             Row { gap: 8; align: center
               Text { text: c; style: small; weight: 1 }
-              Button { text: "show"; onTap: run("git -C ${sh(trim(repoPath))} show --stat ${sh(split(c, ' ')[0])} > ~/.cache/armacy-git-out.txt 2>&1") }
+              Button { text: "show"; onTap: run("git -C ${sh(trim(repoPath))} show --stat ${sh(split(c, \" \")[0])} > ~/.cache/armacy-git-out.txt 2>&1") }
             }
           }
         }

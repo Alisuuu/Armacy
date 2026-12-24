@@ -1,1 +1,0 @@
-/sdcard/Download/dev/azterm/projeto/features/terminal/link2symlink/src/main/cpp/CMakeLists.txt

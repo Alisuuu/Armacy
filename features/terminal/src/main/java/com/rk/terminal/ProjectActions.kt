@@ -33,11 +33,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.rk.activities.terminal.Terminal
 import com.rk.resources.drawables
 import com.rk.resources.getFilledString
 import com.rk.resources.getString
 import com.rk.resources.strings
+import com.rk.theme.OmarchyTokens
+import com.rk.theme.TuiProgressBar
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -107,6 +110,10 @@ fun ProjectActionDialogs(terminalActivity: Terminal, scope: CoroutineScope) {
     // ── Criar Novo App Android a partir do 0.zip ────────────────────────────
     if (ProjectActions.showCreateApp) {
         AlertDialog(
+            shape = OmarchyTokens.DialogShape,
+            containerColor = OmarchyTokens.WindowBg,
+            titleContentColor = OmarchyTokens.TextPrimary,
+            textContentColor = OmarchyTokens.TextSecondary,
             onDismissRequest = { ProjectActions.showCreateApp = false },
             title = { Text(stringResource(strings.omarchy_create_android_app_title)) },
             text = {
@@ -195,6 +202,10 @@ fun ProjectActionDialogs(terminalActivity: Terminal, scope: CoroutineScope) {
     if (ProjectActions.showBackup && ProjectActions.backupTargetDir != null) {
         val targetDir = ProjectActions.backupTargetDir!!
         AlertDialog(
+            shape = OmarchyTokens.DialogShape,
+            containerColor = OmarchyTokens.WindowBg,
+            titleContentColor = OmarchyTokens.TextPrimary,
+            textContentColor = OmarchyTokens.TextSecondary,
             onDismissRequest = { if (!ProjectActions.isBackingUp) ProjectActions.showBackup = false },
             title = { Text(stringResource(strings.omarchy_backup_project_title, targetDir.name)) },
             text = {
@@ -216,7 +227,7 @@ fun ProjectActionDialogs(terminalActivity: Terminal, scope: CoroutineScope) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                            TuiProgressBar(widthChars = 10, color = OmarchyTokens.Cyan, showPercent = false, fontSize = 10.sp)
                             Text(stringResource(strings.omarchy_compressing_project), style = MaterialTheme.typography.bodySmall)
                         }
                     }
@@ -260,6 +271,10 @@ fun ProjectActionDialogs(terminalActivity: Terminal, scope: CoroutineScope) {
     if (ProjectActions.showRestore && ProjectActions.restoreTargetDir != null) {
         val targetDir = ProjectActions.restoreTargetDir!!
         AlertDialog(
+            shape = OmarchyTokens.DialogShape,
+            containerColor = OmarchyTokens.WindowBg,
+            titleContentColor = OmarchyTokens.TextPrimary,
+            textContentColor = OmarchyTokens.TextSecondary,
             onDismissRequest = { if (!ProjectActions.isRestoring) ProjectActions.showRestore = false },
             title = { Text(strings.omarchy_restore_proj_title.getFilledString(targetDir.name)) },
             text = {
@@ -339,6 +354,10 @@ fun ProjectActionDialogs(terminalActivity: Terminal, scope: CoroutineScope) {
         val backup = ProjectActions.backupToConfirm!!
         val targetDir = ProjectActions.restoreTargetDir!!
         AlertDialog(
+            shape = OmarchyTokens.DialogShape,
+            containerColor = OmarchyTokens.WindowBg,
+            titleContentColor = OmarchyTokens.TextPrimary,
+            textContentColor = OmarchyTokens.TextSecondary,
             onDismissRequest = { if (!ProjectActions.isRestoring) ProjectActions.backupToConfirm = null },
             title = { Text(stringResource(strings.omarchy_confirm_restore_title)) },
             text = {
@@ -355,7 +374,7 @@ fun ProjectActionDialogs(terminalActivity: Terminal, scope: CoroutineScope) {
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.padding(top = 8.dp),
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                            TuiProgressBar(widthChars = 10, color = OmarchyTokens.Cyan, showPercent = false, fontSize = 10.sp)
                             Text(stringResource(strings.omarchy_restoring_files), style = MaterialTheme.typography.bodySmall)
                         }
                     }

@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.rk.resources.getString
 import com.rk.resources.strings
+import com.rk.theme.OmarchyTokens
+import com.rk.theme.TuiProgressBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -55,12 +57,20 @@ class LoadingPopup(private val activity: AppCompatActivity?, hideAfterMillis: Lo
         if (DialogHost.loadings.none { it.id == id }) {
             DialogHost.pushLoading(
                 DialogRequest(id = id, createdAt = System.currentTimeMillis(), cancelable = false) {
-                    Surface(shape = MaterialTheme.shapes.large, tonalElevation = 1.dp) {
+                    Surface(
+                        shape = OmarchyTokens.WindowShape,
+                        color = OmarchyTokens.WindowBg,
+                        border = OmarchyTokens.SubtleBorder,
+                    ) {
                         Row(
                             modifier = Modifier.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.size(48.dp).padding(8.dp))
+                            TuiProgressBar(
+                                widthChars = 12,
+                                color = OmarchyTokens.Cyan,
+                                showPercent = false,
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(text = message.value, style = MaterialTheme.typography.bodyMedium)
                         }

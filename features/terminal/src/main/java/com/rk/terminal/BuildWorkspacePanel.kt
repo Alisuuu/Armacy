@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,18 +47,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rk.activities.terminal.Terminal
 import com.rk.build.BuildActivity
 import com.rk.build.BuildRunner
 import com.rk.build.BuildType
+import com.rk.build.LogLevel
 import com.rk.resources.drawables
 import com.rk.resources.getString
 import com.rk.theme.OmarchyTokens
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -75,11 +79,23 @@ fun BuildWorkspacePanel(
     val projectDir = WorkspaceState.activeProjectDir
     val lastRecord = WorkspaceState.lastBuildRecord
     var showProjectsDialog by remember { mutableStateOf(false) }
-    var gradleStats by remember { mutableStateOf<GradleStorageStats?>(null) }
+    var envReport by remember { mutableStateOf<EnvironmentStorageReport?>(null) }
+    var isCleaningStorage by remember { mutableStateOf(false) }
     var taskSearch by remember { mutableStateOf("") }
+    var pendingBuildType by remember { mutableStateOf<BuildType?>(null) }
+
+    fun launchBuildGuarded(type: BuildType) {
+        if (GradleMonitor.isAnyBuildRunning && BuildRunner.status.value != BuildRunner.Status.RUNNING) {
+            pendingBuildType = type
+        } else {
+            BuildActivity.start(context, projectDir, type)
+        }
+    }
 
     LaunchedEffect(Unit) {
-        gradleStats = StorageCleaner.getGradleStorageStats()
+        terminalActivity.sessionBinder?.get()?.getService()?.let { GradleMonitor.attachSessionService(it) }
+        GradleMonitor.startMonitoring()
+        envReport = StorageCleaner.analyzeEnvironmentStorage(context)
     }
 
     if (showProjectsDialog) {
@@ -96,6 +112,54 @@ fun BuildWorkspacePanel(
         )
     }
 
+    pendingBuildType?.let { targetType ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingBuildType = null },
+            title = {
+                Text(
+                    text = "Gradle em uso (${GradleMonitor.externalOwner ?: "outro programa"})",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                val projInfo = GradleMonitor.externalProjectDir?.let { "\nProjeto: $it" } ?: ""
+                Text(
+                    text = "Já existe um build Gradle ativo em outro processo.$projInfo\n\nRodar dois builds ao mesmo tempo pode causar erro de lock ou falta de RAM.",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp,
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        pendingBuildType = null
+                        GradleMonitor.stopAllGradle()
+                        BuildActivity.start(context, projectDir, targetType)
+                    },
+                ) {
+                    Text("Encerrar outro e iniciar", color = OmarchyTokens.Yellow)
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    androidx.compose.material3.TextButton(onClick = { pendingBuildType = null }) {
+                        Text(stringResource(strings.omarchy_cancel_btn))
+                    }
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            pendingBuildType = null
+                            BuildActivity.start(context, projectDir, targetType)
+                        },
+                    ) {
+                        Text("Iniciar assim mesmo", color = OmarchyTokens.Cyan)
+                    }
+                }
+            },
+        )
+    }
+
     LazyColumn(
         modifier =
             modifier
@@ -104,139 +168,18 @@ fun BuildWorkspacePanel(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // ── CARD: CONTROLE AO VIVO DO GRADLE ─────────────────────────────────
+        // ── CARD: CONTROLE AO VIVO DO GRADLE (TUI) ───────────────────────────
         item {
-            val isRunning = GradleMonitor.isAnyBuildRunning
-            val procs = GradleMonitor.processes
-            val statusColor =
-                when {
-                    isRunning -> OmarchyTokens.Yellow
-                    procs.isNotEmpty() -> OmarchyTokens.Cyan
-                    else -> OmarchyTokens.TextMuted
-                }
-            Surface(
-                shape = OmarchyTokens.WindowShape,
-                color = OmarchyTokens.WindowBg,
-                border = OmarchyTokens.windowBorder(isRunning),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(statusColor))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text =
-                                when {
-                                    isRunning -> stringResource(strings.gradle_running_banner)
-                                    procs.isNotEmpty() -> "GRADLE: ${procs.size} DAEMON(S) ATIVO(S)"
-                                    else -> "GRADLE: OCIOSO"
-                                },
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = statusColor,
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        if (BuildRunner.status.value == BuildRunner.Status.RUNNING) {
-                            Surface(
-                                onClick = { BuildActivity.start(context, projectDir, BuildType.DEBUG) },
-                                shape = OmarchyTokens.TagShape,
-                                color = OmarchyTokens.PanelBg,
-                                border = BorderStroke(1.dp, OmarchyTokens.Blue),
-                            ) {
-                                Text(
-                                    text = stringResource(strings.omarchy_view_logs),
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = OmarchyTokens.Blue,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                )
-                            }
-                        }
+            GradleTuiStatusCard(
+                terminalActivity = terminalActivity,
+                projectDir = projectDir,
+                onOpenTerminal = { sessionId ->
+                    if (sessionId != null) {
+                        scope.launch { runCatching { terminalActivity.changeSession(sessionId) } }
                     }
-
-                    Text(
-                        text = GradleMonitor.liveSummary,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
-                        color = OmarchyTokens.TextSecondary,
-                    )
-
-                    if (procs.isNotEmpty()) {
-                        procs.forEach { proc ->
-                            Surface(
-                                shape = OmarchyTokens.TagShape,
-                                color = OmarchyTokens.PanelBg,
-                                border = OmarchyTokens.SubtleBorder,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = "PID ${proc.pid} · ${proc.label} · ${proc.rssMb} MB",
-                                        fontFamily = FontFamily.Monospace,
-                                        fontSize = 10.5.sp,
-                                        color = if (proc.isActiveBuild) OmarchyTokens.Yellow else OmarchyTokens.TextPrimary,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Surface(
-                                        onClick = { GradleMonitor.killPid(proc.pid) },
-                                        shape = OmarchyTokens.TagShape,
-                                        color = OmarchyTokens.WindowBg,
-                                        border = BorderStroke(1.dp, OmarchyTokens.Red.copy(alpha = 0.5f)),
-                                    ) {
-                                        Text(
-                                            text = "Matar",
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = OmarchyTokens.Red,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (isRunning || procs.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Surface(
-                                onClick = {
-                                    GradleMonitor.stopAllGradle()
-                                    Toast.makeText(context, "Processos Gradle encerrados", Toast.LENGTH_SHORT).show()
-                                },
-                                shape = OmarchyTokens.TagShape,
-                                color = OmarchyTokens.PanelBg,
-                                border = BorderStroke(1.dp, OmarchyTokens.Red.copy(alpha = 0.6f)),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Box(
-                                    modifier = Modifier.padding(vertical = 7.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = if (isRunning) stringResource(strings.omarchy_cancel_stop_all) else stringResource(strings.omarchy_stop_daemons),
-                                        fontFamily = FontFamily.Monospace,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = OmarchyTokens.Red,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+                    WorkspaceState.currentMode = WorkspaceMode.TERMINAL
+                },
+            )
         }
 
         // ── CARD: MONITOR DE ARMAZENAMENTO GRADLE ────────────────────────────
@@ -247,60 +190,200 @@ fun BuildWorkspacePanel(
                 border = OmarchyTokens.windowBorder(false),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "┌─ gradle-storage (auto-cap 2.50 GB)",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OmarchyTokens.Cyan,
-                        )
-                        Spacer(modifier = Modifier.height(3.dp))
-                        val stats = gradleStats
-                        Text(
-                            text =
-                                if (stats != null) {
-                                    "Total: ${StorageCleaner.formatBytes(stats.totalBytes)}  " +
-                                        "(.gradle ${StorageCleaner.formatBytes(stats.gradleBytes)} · " +
-                                        "ws ${StorageCleaner.formatBytes(stats.workspaceBytes)})"
-                                } else {
-                                    "Calculando uso de disco..."
-                                },
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.5.sp,
-                            color = OmarchyTokens.TextSecondary,
-                        )
-                    }
-                    Surface(
-                        onClick = {
-                            scope.launch {
-                                val res =
-                                    StorageCleaner.cleanDeepStorage(File(projectDir), cleanProjectBuild = true)
-                                gradleStats = StorageCleaner.getGradleStorageStats()
-                                Toast.makeText(
-                                        context,
-                                        "Liberados: ${StorageCleaner.formatBytes(res.bytesFreed)}",
-                                        Toast.LENGTH_SHORT,
-                                    )
-                                    .show()
-                            }
-                        },
-                        shape = OmarchyTokens.TagShape,
-                        color = OmarchyTokens.PanelBg,
-                        border = BorderStroke(1.dp, OmarchyTokens.Blue),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(
-                            text = stringResource(strings.omarchy_clean_btn),
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OmarchyTokens.Blue,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "┌─ ${stringResource(strings.storage_env_title)}",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OmarchyTokens.Cyan,
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            val report = envReport
+                            Text(
+                                text =
+                                    if (report != null) {
+                                        stringResource(
+                                            strings.storage_summary,
+                                            StorageCleaner.formatBytes(report.totalEnvBytes),
+                                            StorageCleaner.formatBytes(report.deviceFreeBytes),
+                                            StorageCleaner.formatBytes(report.deviceTotalBytes),
+                                        )
+                                    } else {
+                                        stringResource(strings.storage_calculating)
+                                    },
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.5.sp,
+                                color = OmarchyTokens.TextSecondary,
+                            )
+                        }
+                        Surface(
+                            onClick = {
+                                if (!isCleaningStorage) {
+                                    isCleaningStorage = true
+                                    scope.launch {
+                                        val res =
+                                            StorageCleaner.cleanDeepStorage(
+                                                projectDir = File(projectDir),
+                                                cleanProjectBuild = true,
+                                                context = context,
+                                                cleanExtraCaches = true,
+                                            )
+                                        envReport = StorageCleaner.analyzeEnvironmentStorage(context)
+                                        isCleaningStorage = false
+                                        Toast.makeText(
+                                                context,
+                                                strings.storage_freed_toast.getFilledString(
+                                                    StorageCleaner.formatBytes(res.bytesFreed),
+                                                ),
+                                                Toast.LENGTH_SHORT,
+                                            )
+                                            .show()
+                                    }
+                                }
+                            },
+                            shape = OmarchyTokens.TagShape,
+                            color = OmarchyTokens.PanelBg,
+                            border = BorderStroke(1.dp, OmarchyTokens.Blue),
+                        ) {
+                            Text(
+                                text = stringResource(strings.storage_clean_all),
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OmarchyTokens.Blue,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+
+                    val report = envReport
+                    if (report != null && report.categories.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            report.categories.forEach { cat ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        text = "${stringResource(cat.labelRes)}: ${StorageCleaner.formatBytes(cat.bytes)}",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 10.sp,
+                                        color =
+                                            if (cat.bytes >= 1024L * 1024 * 1024) OmarchyTokens.Yellow
+                                            else OmarchyTokens.TextMuted,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (cat.cleanable) {
+                                        Surface(
+                                            onClick = {
+                                                if (!isCleaningStorage) {
+                                                    isCleaningStorage = true
+                                                    scope.launch {
+                                                        val freed =
+                                                            StorageCleaner.cleanCategory(
+                                                                cat.id,
+                                                                context,
+                                                                File(projectDir),
+                                                            )
+                                                        envReport = StorageCleaner.analyzeEnvironmentStorage(context)
+                                                        isCleaningStorage = false
+                                                        Toast.makeText(
+                                                                context,
+                                                                strings.storage_freed_toast.getFilledString(
+                                                                    StorageCleaner.formatBytes(freed),
+                                                                ),
+                                                                Toast.LENGTH_SHORT,
+                                                            )
+                                                            .show()
+                                                    }
+                                                }
+                                            },
+                                            shape = OmarchyTokens.TagShape,
+                                            color = OmarchyTokens.VoidBg,
+                                            border = BorderStroke(1.dp, OmarchyTokens.BorderSubtle),
+                                        ) {
+                                            Text(
+                                                text = stringResource(strings.omarchy_clean_btn),
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = 9.5.sp,
+                                                color = OmarchyTokens.Cyan,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                                if (cat.id == "workspaces" && report.workspaceEntries.isNotEmpty()) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        report.workspaceEntries.take(5).forEach { ws ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                            ) {
+                                                Text(
+                                                    text = "└─ ${ws.name}: ${StorageCleaner.formatBytes(ws.bytes)}",
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontSize = 9.5.sp,
+                                                    color = OmarchyTokens.TextSecondary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                                Surface(
+                                                    onClick = {
+                                                        if (!isCleaningStorage) {
+                                                            isCleaningStorage = true
+                                                            scope.launch {
+                                                                val f = File(ws.path)
+                                                                val sz = StorageCleaner.dirSize(f)
+                                                                val deleted = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                                    runCatching { f.deleteRecursively() }.getOrDefault(false)
+                                                                }
+                                                                envReport = StorageCleaner.analyzeEnvironmentStorage(context)
+                                                                isCleaningStorage = false
+                                                                Toast.makeText(
+                                                                        context,
+                                                                        strings.storage_freed_toast.getFilledString(
+                                                                            StorageCleaner.formatBytes(if (deleted) sz else 0L),
+                                                                        ),
+                                                                        Toast.LENGTH_SHORT,
+                                                                    )
+                                                                    .show()
+                                                            }
+                                                        }
+                                                    },
+                                                    shape = OmarchyTokens.TagShape,
+                                                    color = OmarchyTokens.VoidBg,
+                                                    border = BorderStroke(1.dp, OmarchyTokens.BorderSubtle),
+                                                ) {
+                                                    Text(
+                                                        text = "×",
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontSize = 9.5.sp,
+                                                        color = OmarchyTokens.Red,
+                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -321,7 +404,7 @@ fun BuildWorkspacePanel(
                         Toast.makeText(context, strings.omarchy_apk_default_missing.getString(), Toast.LENGTH_SHORT).show()
                     }
                 },
-                onViewLogs = { BuildActivity.start(context, projectDir, BuildType.DEBUG) },
+                onViewLogs = { BuildActivity.start(context, projectDir, BuildType.DEBUG, openLogsOnly = true) },
                 onAiDiagnose = { launchToolInNewSession("opencode", terminalActivity, scope, targetDir = projectDir) },
             )
         }
@@ -403,7 +486,7 @@ fun BuildWorkspacePanel(
                     badge = "Debug",
                     badgeColor = MaterialTheme.colorScheme.primaryContainer,
                 ) {
-                    BuildActivity.start(context, projectDir, BuildType.DEBUG)
+                    launchBuildGuarded(BuildType.DEBUG)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
                 BuildItemRow(
@@ -413,7 +496,7 @@ fun BuildWorkspacePanel(
                     badge = "Release",
                     badgeColor = MaterialTheme.colorScheme.secondaryContainer,
                 ) {
-                    BuildActivity.start(context, projectDir, BuildType.RELEASE)
+                    launchBuildGuarded(BuildType.RELEASE)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
                 BuildItemRow(
@@ -423,7 +506,7 @@ fun BuildWorkspacePanel(
                     badge = "AAB",
                     badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
                 ) {
-                    BuildActivity.start(context, projectDir, BuildType.BUNDLE)
+                    launchBuildGuarded(BuildType.BUNDLE)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
                 BuildItemRow(
@@ -431,7 +514,8 @@ fun BuildWorkspacePanel(
                     title = stringResource(strings.build_custom_title),
                     subtitle = "gradlew ...",
                 ) {
-                    onRunInTerminal("cd \"$projectDir\" && bash gradlew ")
+                    val gradleDir = GradleMonitor.resolveGradleProjectDir(projectDir)?.absolutePath ?: projectDir
+                    onRunInTerminal("cd \"$gradleDir\" && bash gradlew ")
                     WorkspaceState.currentMode = WorkspaceMode.TERMINAL
                 }
             }
@@ -456,24 +540,6 @@ fun BuildWorkspacePanel(
                     subtitle = stringResource(strings.omarchy_clean_build_sub),
                 ) {
                     onRunInTerminal("cd \"$projectDir\" && bash gradlew clean\n")
-                    WorkspaceState.currentMode = WorkspaceMode.TERMINAL
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                BuildItemRow(
-                    icon = painterResource(drawables.build),
-                    title = "Assemble",
-                    subtitle = "Executa a tarefa :app:assemble",
-                ) {
-                    onRunInTerminal("cd \"$projectDir\" && bash gradlew assemble\n")
-                    WorkspaceState.currentMode = WorkspaceMode.TERMINAL
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                BuildItemRow(
-                    icon = painterResource(drawables.terminal),
-                    title = "Tasks Gradle",
-                    subtitle = stringResource(strings.omarchy_tasks_sub),
-                ) {
-                    onRunInTerminal("cd \"$projectDir\" && bash gradlew tasks\n")
                     WorkspaceState.currentMode = WorkspaceMode.TERMINAL
                 }
             }
@@ -554,7 +620,10 @@ fun BuildWorkspacePanel(
                         filteredTasks.forEach { t ->
                             Surface(
                                 onClick = {
-                                    onRunInTerminal("cd \"$projectDir\" && bash gradlew ${t.name}\n")
+                                    val gradleDir = GradleMonitor.resolvedTasksProjectDir
+                                        ?: GradleMonitor.resolveGradleProjectDir(projectDir)?.absolutePath
+                                        ?: projectDir
+                                    onRunInTerminal("cd \"$gradleDir\" && bash gradlew ${t.name}\n")
                                     WorkspaceState.currentMode = WorkspaceMode.TERMINAL
                                 },
                                 shape = OmarchyTokens.TagShape,
@@ -602,29 +671,12 @@ fun BuildWorkspacePanel(
             SectionHeader(title = stringResource(strings.omarchy_diag_ai_hdr))
             BuildCardGroup {
                 BuildItemRow(
-                    icon = painterResource(drawables.bolt),
-                    title = stringResource(strings.omarchy_diag_ai_title),
-                    subtitle = stringResource(strings.omarchy_diag_ai_sub),
-                    badge = "IA",
-                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
-                ) {
-                    launchToolInNewSession("opencode", terminalActivity, scope, targetDir = projectDir)
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                BuildItemRow(
-                    icon = painterResource(drawables.terminal),
-                    title = stringResource(strings.omarchy_view_gradle_logs),
-                    subtitle = stringResource(strings.omarchy_logs_sub),
-                ) {
-                    BuildActivity.start(context, projectDir, BuildType.DEBUG)
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                BuildItemRow(
                     icon = painterResource(drawables.folder),
                     title = stringResource(strings.omarchy_app_deps_title),
                     subtitle = "./gradlew :app:dependencies",
                 ) {
-                    onRunInTerminal("cd \"$projectDir\" && bash gradlew :app:dependencies\n")
+                    val gradleDir = GradleMonitor.resolveGradleProjectDir(projectDir)?.absolutePath ?: projectDir
+                    onRunInTerminal("cd \"$gradleDir\" && bash gradlew :app:dependencies\n")
                     WorkspaceState.currentMode = WorkspaceMode.TERMINAL
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
@@ -648,6 +700,425 @@ fun BuildWorkspacePanel(
         }
 
         item { Spacer(modifier = Modifier.height(20.dp)) }
+    }
+}
+
+@Composable
+private fun GradleTuiStatusCard(
+    terminalActivity: Terminal,
+    projectDir: String,
+    onOpenTerminal: (String?) -> Unit,
+) {
+    val context = LocalContext.current
+    val isRunning = GradleMonitor.isAnyBuildRunning
+    val procs = GradleMonitor.processes
+    val phase = GradleMonitor.phase
+    val currentTask = GradleMonitor.currentTask
+    val activeCmd = GradleMonitor.activeCommand
+    val activeSession = GradleMonitor.activeSessionId
+    val progressPct = GradleMonitor.progressPercent
+    val tasksExec = GradleMonitor.tasksExecuted
+    val upToDate = GradleMonitor.upToDateCount
+    val warns = GradleMonitor.warningCount
+    val errs = GradleMonitor.errorCount
+    val elapsedSec = GradleMonitor.elapsedSeconds
+    val totalRss = GradleMonitor.totalRssMb
+    val logs = GradleMonitor.recentLogs
+    val externalOwner = GradleMonitor.externalOwner
+    val externalProj = GradleMonitor.externalProjectDir
+
+    var pulseTick by remember { mutableStateOf(0) }
+    LaunchedEffect(isRunning) {
+        while (isRunning) {
+            delay(280)
+            pulseTick = (pulseTick + 1) % 20
+        }
+    }
+
+    val statusColor =
+        when (phase) {
+            GradlePhase.CONFIGURING,
+            GradlePhase.EXECUTING -> OmarchyTokens.Yellow
+            GradlePhase.SUCCESS -> OmarchyTokens.Green
+            GradlePhase.FAILED -> OmarchyTokens.Red
+            GradlePhase.DAEMON_IDLE -> OmarchyTokens.Cyan
+            GradlePhase.IDLE -> OmarchyTokens.TextMuted
+        }
+
+    val phaseLabel =
+        when (phase) {
+            GradlePhase.CONFIGURING -> stringResource(strings.gradle_phase_configuring)
+            GradlePhase.EXECUTING -> stringResource(strings.gradle_phase_executing)
+            GradlePhase.DAEMON_IDLE -> stringResource(strings.gradle_phase_daemon_idle)
+            GradlePhase.SUCCESS -> stringResource(strings.gradle_phase_success)
+            GradlePhase.FAILED -> stringResource(strings.gradle_phase_failed)
+            GradlePhase.IDLE -> stringResource(strings.gradle_phase_idle)
+        }
+
+    Surface(
+        shape = OmarchyTokens.WindowShape,
+        color = OmarchyTokens.WindowBg,
+        border = OmarchyTokens.windowBorder(isRunning),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // ── TUI Header ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(statusColor))
+                Text(
+                    text = "┌─ ${stringResource(strings.gradle_tui_header)}",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OmarchyTokens.TextPrimary,
+                )
+                Surface(
+                    shape = OmarchyTokens.TagShape,
+                    color = statusColor.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, statusColor.copy(alpha = 0.5f)),
+                ) {
+                    Text(
+                        text = "[$phaseLabel]",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = statusColor,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+                if (elapsedSec > 0L || isRunning) {
+                    val mins = elapsedSec / 60
+                    val secs = elapsedSec % 60
+                    Text(
+                        text = String.format(Locale.US, "%02dm%02ds", mins, secs),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        color = OmarchyTokens.TextSecondary,
+                    )
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                if (activeSession != null || isRunning) {
+                    Surface(
+                        onClick = { onOpenTerminal(activeSession) },
+                        shape = OmarchyTokens.TagShape,
+                        color = OmarchyTokens.PanelBg,
+                        border = BorderStroke(1.dp, OmarchyTokens.Cyan.copy(alpha = 0.6f)),
+                    ) {
+                        Text(
+                            text = stringResource(strings.gradle_open_terminal),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OmarchyTokens.Cyan,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                        )
+                    }
+                }
+            }
+
+            // ── External program using Gradle banner ──
+            if (externalOwner != null) {
+                Surface(
+                    shape = OmarchyTokens.TagShape,
+                    color = OmarchyTokens.Yellow.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, OmarchyTokens.Yellow.copy(alpha = 0.6f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "⚠ Em uso por outro programa: $externalOwner",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OmarchyTokens.Yellow,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (!externalProj.isNullOrBlank()) {
+                            Text(
+                                text = "proj: $externalProj",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 9.5.sp,
+                                color = OmarchyTokens.TextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // ── Summary / Command / Task ──
+            Text(
+                text = GradleMonitor.liveSummary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = statusColor,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            if (activeCmd != null || activeSession != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (activeCmd != null) {
+                        Text(
+                            text = "${stringResource(strings.gradle_command_label)} $activeCmd",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            color = OmarchyTokens.TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
+                    if (activeSession != null) {
+                        Text(
+                            text = "${stringResource(strings.gradle_tab_label)} $activeSession",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            color = OmarchyTokens.Cyan,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+
+            if (currentTask != null) {
+                Text(
+                    text = "${stringResource(strings.gradle_current_task_label)} > $currentTask",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.5.sp,
+                    color = OmarchyTokens.Cyan,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            // ── TUI Progress Bar ──
+            if (isRunning || progressPct != null) {
+                val barWidth = 20
+                val barText =
+                    if (progressPct != null) {
+                        val filled = ((progressPct * barWidth) / 100).coerceIn(0, barWidth)
+                        "[${"█".repeat(filled)}${"░".repeat(barWidth - filled)}] $progressPct%"
+                    } else {
+                        val pos = pulseTick % barWidth
+                        val chars =
+                            CharArray(barWidth) { idx ->
+                                val dist = (idx - pos + barWidth) % barWidth
+                                if (dist < 4) '█' else '░'
+                            }
+                        "[${String(chars)}]"
+                    }
+                Text(
+                    text = barText,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.5.sp,
+                    color = statusColor,
+                )
+            }
+
+            // ── Task & Diagnostic Counters ──
+            if (tasksExec > 0 || warns > 0 || errs > 0) {
+                Text(
+                    text = stringResource(strings.gradle_stats_row, tasksExec, upToDate, warns, errs),
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp,
+                    color = if (errs > 0) OmarchyTokens.Red else OmarchyTokens.TextSecondary,
+                )
+            }
+
+            // ── Live TUI Log Tail ──
+            if (logs.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "├─ ${stringResource(strings.gradle_live_log_hdr)}",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OmarchyTokens.Blue,
+                        )
+                        Surface(
+                            onClick = {
+                                val cm =
+                                    context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                                cm?.setPrimaryClip(
+                                    android.content.ClipData.newPlainText(
+                                        "gradle-log",
+                                        logs.joinToString("\n") { it.text },
+                                    )
+                                )
+                                Toast.makeText(context, strings.gradle_log_copied.getString(), Toast.LENGTH_SHORT).show()
+                            },
+                            shape = OmarchyTokens.TagShape,
+                            color = OmarchyTokens.PanelBg,
+                            border = BorderStroke(1.dp, OmarchyTokens.Cyan.copy(alpha = 0.6f)),
+                        ) {
+                            Text(
+                                text = "[${stringResource(strings.omarchy_copy_lower)}]",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OmarchyTokens.Cyan,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = OmarchyTokens.TagShape,
+                        color = OmarchyTokens.VoidBg,
+                        border = OmarchyTokens.SubtleBorder,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            logs.takeLast(8).forEach { entry ->
+                                val lineColor =
+                                    when (entry.level) {
+                                        LogLevel.ERROR -> OmarchyTokens.Red
+                                        LogLevel.WARN -> OmarchyTokens.Yellow
+                                        LogLevel.STEP -> OmarchyTokens.Cyan
+                                        LogLevel.INFO -> OmarchyTokens.TextSecondary
+                                    }
+                                Text(
+                                    text = entry.text,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 9.5.sp,
+                                    color = lineColor,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ── Active Processes ──
+            if (procs.isNotEmpty()) {
+                Text(
+                    text = "├─ ${stringResource(strings.gradle_processes_hdr, procs.size, totalRss)}",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OmarchyTokens.Blue,
+                )
+                procs.forEach { proc ->
+                    Surface(
+                        shape = OmarchyTokens.TagShape,
+                        color = OmarchyTokens.PanelBg,
+                        border = OmarchyTokens.SubtleBorder,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            val ownerSuffix = proc.ownerProgram?.let { " · $it" } ?: ""
+                            val projSuffix = proc.projectDir?.substringAfterLast('/')?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""
+                            Text(
+                                text = "PID ${proc.pid} · ${proc.label}$ownerSuffix$projSuffix · ${proc.rssMb} MB",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp,
+                                color = if (proc.isActiveBuild) OmarchyTokens.Yellow else OmarchyTokens.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (proc.cpuActive) {
+                                Surface(
+                                    shape = OmarchyTokens.TagShape,
+                                    color = OmarchyTokens.Yellow.copy(alpha = 0.14f),
+                                    border = BorderStroke(1.dp, OmarchyTokens.Yellow.copy(alpha = 0.5f)),
+                                ) {
+                                    Text(
+                                        text = stringResource(strings.gradle_cpu_active_tag),
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = OmarchyTokens.Yellow,
+                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
+                            Surface(
+                                onClick = { GradleMonitor.killPid(proc.pid) },
+                                shape = OmarchyTokens.TagShape,
+                                color = OmarchyTokens.WindowBg,
+                                border = BorderStroke(1.dp, OmarchyTokens.Red.copy(alpha = 0.5f)),
+                            ) {
+                                Text(
+                                    text = stringResource(strings.gradle_kill_proc),
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OmarchyTokens.Red,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (isRunning || procs.isNotEmpty()) {
+                Surface(
+                    onClick = {
+                        GradleMonitor.stopAllGradle()
+                        Toast.makeText(
+                            context,
+                            strings.gradle_procs_stopped_toast.getString(),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                    shape = OmarchyTokens.TagShape,
+                    color = OmarchyTokens.PanelBg,
+                    border = BorderStroke(1.dp, OmarchyTokens.Red.copy(alpha = 0.6f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Box(
+                        modifier = Modifier.padding(vertical = 7.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text =
+                                if (isRunning) stringResource(strings.omarchy_cancel_stop_all)
+                                else stringResource(strings.omarchy_stop_daemons),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OmarchyTokens.Red,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -709,10 +1180,22 @@ private fun LastBuildCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                StatColumn(title = stringResource(strings.omarchy_build_time_col), value = if (record != null) "${record.durationSeconds}s" else "--")
-                StatColumn(title = stringResource(strings.omarchy_build_variant_col), value = record?.variant ?: "Debug")
-                StatColumn(title = stringResource(strings.omarchy_output_col), value = record?.outputApkName ?: "app-debug.apk")
-                StatColumn(title = stringResource(strings.omarchy_build_size_col), value = record?.formattedSize ?: "--")
+                StatColumn(
+                    title = stringResource(strings.omarchy_build_time_col),
+                    value = if (record != null) String.format(Locale.US, "%.1fs", record.durationSeconds) else "--",
+                )
+                StatColumn(
+                    title = stringResource(strings.omarchy_build_variant_col),
+                    value = record?.variant ?: "--",
+                )
+                StatColumn(
+                    title = stringResource(strings.omarchy_output_col),
+                    value = record?.outputApkName ?: "--",
+                )
+                StatColumn(
+                    title = stringResource(strings.omarchy_build_size_col),
+                    value = if (record != null && record.outputApkSize > 0L) record.formattedSize else "--",
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -727,14 +1210,22 @@ private fun LastBuildCard(
                         onClick = { onInstall(record) },
                         modifier = Modifier.weight(1f).height(38.dp),
                         shape = RoundedCornerShape(0.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                     ) {
                         Icon(
                             painter = painterResource(drawables.apk_document),
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(15.dp),
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(strings.omarchy_install_apk), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = stringResource(strings.omarchy_install_apk),
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
 
@@ -742,20 +1233,29 @@ private fun LastBuildCard(
                     onClick = onViewLogs,
                     modifier = Modifier.weight(1f).height(38.dp),
                     shape = RoundedCornerShape(0.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                 ) {
                     Icon(
                         painter = painterResource(drawables.terminal),
                         contentDescription = null,
                         modifier = Modifier.size(15.dp),
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(strings.omarchy_view_logs), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = stringResource(strings.omarchy_view_logs),
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
 
                 OutlinedButton(
                     onClick = onAiDiagnose,
                     modifier = Modifier.height(38.dp),
                     shape = RoundedCornerShape(0.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                 ) {
                     Icon(
                         painter = painterResource(drawables.bolt),

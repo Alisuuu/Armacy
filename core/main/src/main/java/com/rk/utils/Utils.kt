@@ -58,23 +58,8 @@ fun toast(@StringRes resId: Int) {
 }
 
 fun toast(message: String?) {
-    if (message.isNullOrBlank()) {
-        Log.w("UTILS", "Toast with null or empty message")
-        return
-    }
-    if (message == "Job was cancelled") {
-        Log.w("TOAST", message)
-        return
-    }
-
-    runOnUiThread {
-        val context = ActivityProvider.currentActivity as? Context
-        if (context != null) {
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        } else {
-            Log.w("Utils", "no valid ui context available for making toast: $message")
-        }
-    }
+    if (message.isNullOrBlank()) return
+    Log.d("TOAST", message)
 }
 
 /** Returns true if the currently selected user theme is dark. If it's set to system, the system theme is used. */

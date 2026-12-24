@@ -1,1 +1,0 @@
-/sdcard/Download/dev/azterm/projeto/features/terminal/proot/build/intermediates/cxx/RelWithDebInfo/4b6h3o61/obj/x86

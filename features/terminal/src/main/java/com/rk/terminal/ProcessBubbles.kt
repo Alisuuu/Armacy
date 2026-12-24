@@ -61,17 +61,6 @@ fun ProcessBubblesDock(
     modifier: Modifier = Modifier,
 ) {
     val context = terminalActivity
-    val buildStatus by produceState(BuildRunner.status.value) { BuildRunner.status.collect { value = it } }
-    val buildMeta by produceState(BuildRunner.meta.value) { BuildRunner.meta.collect { value = it } }
-    val buildOutput by produceState(BuildRunner.output.value) { BuildRunner.output.collect { value = it } }
-
-    var isBuildBubbleDismissed by remember { mutableStateOf(false) }
-
-    // Reseta o dismiss quando um novo build inicia
-    if (buildStatus == BuildRunner.Status.RUNNING && isBuildBubbleDismissed) {
-        isBuildBubbleDismissed = false
-    }
-
     val service = terminalActivity.sessionBinder?.get()?.getService()
     val sessions = service?.sessionList ?: emptyList()
     val currentSession = service?.currentSession?.value
@@ -90,8 +79,7 @@ fun ProcessBubblesDock(
             }
         }
 
-    val hasActiveProcesses =
-        (!isBuildBubbleDismissed && buildStatus != BuildRunner.Status.IDLE) || serverSessions.isNotEmpty()
+    val hasActiveProcesses = serverSessions.isNotEmpty()
 
     AnimatedVisibility(
         visible = hasActiveProcesses,
@@ -121,102 +109,6 @@ fun ProcessBubblesDock(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 4.dp, end = 2.dp),
                 )
-
-                // ── Bolha 1: Build do Gradle ──────────────────────────────────────
-                if (!isBuildBubbleDismissed && buildStatus != BuildRunner.Status.IDLE) {
-                    val bubbleColor =
-                        when (buildStatus) {
-                            BuildRunner.Status.RUNNING -> MaterialTheme.colorScheme.primaryContainer
-                            BuildRunner.Status.SUCCESS -> MaterialTheme.colorScheme.greenStatus.copy(alpha = 0.2f)
-                            BuildRunner.Status.FAILED -> MaterialTheme.colorScheme.errorContainer
-                            BuildRunner.Status.CANCELLED -> MaterialTheme.colorScheme.surfaceContainerHighest
-                            else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                        }
-
-                    Surface(
-                        onClick = {
-                            val dir = buildMeta?.projectDir
-                            val type = buildMeta?.type ?: BuildType.DEBUG
-                            val mode = buildMeta?.mode ?: BuildRunner.Mode.BUILD
-                            BuildActivity.start(context, dir, type, mode)
-                        },
-                        shape = RoundedCornerShape(0.dp),
-                        color = bubbleColor,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            when (buildStatus) {
-                                BuildRunner.Status.RUNNING -> {
-                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    Text(
-                                        text = stringResource(strings.omarchy_building_apk),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                                BuildRunner.Status.SUCCESS -> {
-                                    Icon(
-                                        imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.greenStatus,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                    Text(
-                                        text = stringResource(strings.omarchy_apk_ready_tap),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.greenStatus,
-                                    )
-                                }
-                                BuildRunner.Status.FAILED -> {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                    Text(
-                                        text = stringResource(strings.omarchy_build_failed_log),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                }
-                                BuildRunner.Status.CANCELLED -> {
-                                    Text(
-                                        text = stringResource(strings.omarchy_build_cancelled_short),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                else -> Unit
-                            }
-
-                            // Botão fechar bolha se concluído/cancelado, ou cancelar se rodando
-                            IconButton(
-                                onClick = {
-                                    if (buildStatus == BuildRunner.Status.RUNNING) {
-                                        BuildRunner.cancel()
-                                    } else {
-                                        isBuildBubbleDismissed = true
-                                    }
-                                },
-                                modifier = Modifier.size(20.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(strings.omarchy_close_bubble),
-                                    modifier = Modifier.size(12.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
 
                 // ── Bolhas de Servidores (Node / HTTP) ────────────────────────────
                 serverSessions.forEach { serverName ->

@@ -66,9 +66,9 @@ print(json.dumps(items))
                 Button {
                   text: "run"
                   color: accent
-                  onTap: run("timeout 20 ${s.ext == '.py' ? 'python3' : 'bash'} ${sh(s.path)} > ~/.cache/armacy-script-out.txt 2>&1")
+                  onTap: run("timeout 20 ${s.ext == \".py\" ? \"python3\" : \"bash\"} ${sh(s.path)} > ~/.cache/armacy-script-out.txt 2>&1")
                 }
-                Button { text: "terminal"; onTap: terminal("${s.ext == '.py' ? 'python3' : 'bash'} ${sh(s.path)}", s.name) }
+                Button { text: "terminal"; onTap: terminal("${s.ext == \".py\" ? \"python3\" : \"bash\"} ${sh(s.path)}", s.name) }
               }
               Button { text: "rm"; color: red; onTap: run("rm -f ${sh(s.path)}") }
             }

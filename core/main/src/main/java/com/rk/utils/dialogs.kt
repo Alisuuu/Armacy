@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.rk.theme.OmarchyTokens
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
@@ -253,7 +254,11 @@ fun dialog(
     val id = DialogHost.nextId()
     DialogHost.push(
         DialogRequest(id = id, createdAt = System.currentTimeMillis(), cancelable = cancelable) {
-            Surface(shape = MaterialTheme.shapes.large, tonalElevation = 1.dp) {
+            Surface(
+                shape = OmarchyTokens.WindowShape,
+                color = OmarchyTokens.WindowBg,
+                border = OmarchyTokens.SubtleBorder,
+            ) {
                 DialogContent(
                     title = title,
                     msg = msg,
@@ -335,7 +340,11 @@ fun composableDialog(
     val id = DialogHost.nextId()
     DialogHost.push(
         DialogRequest(id = id, createdAt = System.currentTimeMillis(), cancelable = cancelable) {
-            Surface(shape = MaterialTheme.shapes.large, tonalElevation = 1.dp) { composable(null) }
+            Surface(
+                shape = OmarchyTokens.WindowShape,
+                color = OmarchyTokens.WindowBg,
+                border = OmarchyTokens.SubtleBorder,
+            ) { composable(null) }
         }
     )
 }

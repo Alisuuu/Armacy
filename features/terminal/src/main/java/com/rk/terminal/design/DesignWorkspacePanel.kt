@@ -510,12 +510,6 @@ private fun DesignToolbar(
             selected = false,
             onClick = onPickFolder,
         )
-
-        ModeChip(
-            label = "✕",
-            selected = false,
-            onClick = onClose,
-        )
     }
 }
 

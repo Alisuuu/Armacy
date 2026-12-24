@@ -7,9 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,6 +20,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.rk.components.compose.preferences.base.PreferenceGroup
+import com.rk.theme.OmarchyTokens
 import com.rk.theme.onWarningSurface
 import com.rk.theme.warningSurface
 
@@ -30,21 +30,20 @@ fun InfoBlock(
     modifier: Modifier = Modifier,
     text: String,
     icon: @Composable (() -> Unit)? = null,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = OmarchyTokens.WindowShape,
     warning: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     PreferenceGroup(modifier = modifier) {
-        Card(
+        Surface(
             modifier =
                 Modifier.semantics { role = Role.Button }
                     .padding(horizontal = 16.dp)
                     .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
                     .fillMaxWidth(),
             shape = shape,
-            colors =
-                if (warning) CardDefaults.cardColors(MaterialTheme.colorScheme.warningSurface)
-                else CardDefaults.cardColors(),
+            color = if (warning) MaterialTheme.colorScheme.warningSurface else OmarchyTokens.WindowBg,
+            border = OmarchyTokens.SubtleBorder,
         ) {
             Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) {

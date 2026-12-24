@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import com.rk.exec.awaitExit
 import com.rk.exec.readStdout
 import com.rk.exec.ubuntuProcess
+import com.rk.theme.OmarchyTokens
+import com.rk.theme.TuiProgressBar
 import kotlinx.coroutines.launch
 
 /** Pacote instalado no rootfs Ubuntu (proot). */
@@ -91,6 +93,10 @@ fun PackagesDialog(
         }
 
     AlertDialog(
+        shape = OmarchyTokens.DialogShape,
+        containerColor = OmarchyTokens.WindowBg,
+        titleContentColor = OmarchyTokens.TextPrimary,
+        textContentColor = OmarchyTokens.TextSecondary,
         onDismissRequest = {
             hideSoftKeyboard(context)
             onDismissRequest()
@@ -161,7 +167,7 @@ fun PackagesDialog(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                            TuiProgressBar(widthChars = 16, color = OmarchyTokens.Cyan, showPercent = false)
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 text = "Lendo pacotes instalados…",
@@ -328,6 +334,10 @@ private fun RemovePackageDialog(
     }
 
     AlertDialog(
+        shape = OmarchyTokens.DialogShape,
+        containerColor = OmarchyTokens.WindowBg,
+        titleContentColor = OmarchyTokens.TextPrimary,
+        textContentColor = OmarchyTokens.TextSecondary,
         onDismissRequest = { if (!removing) onDismiss() },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         title = { Text(stringResource(strings.omarchy_uninstall_pkg_q, pkg.name), fontWeight = FontWeight.Bold) },
@@ -343,7 +353,7 @@ private fun RemovePackageDialog(
                 when {
                     affected == null -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                            TuiProgressBar(widthChars = 10, color = OmarchyTokens.Cyan, showPercent = false, fontSize = 10.sp)
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = "Verificando o que será removido…",
@@ -398,7 +408,7 @@ private fun RemovePackageDialog(
                 if (removing) {
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LinearProgressIndicator(modifier = Modifier.weight(1f))
+                        TuiProgressBar(widthChars = 14, color = OmarchyTokens.Yellow, showPercent = false, fontSize = 10.sp)
                         Spacer(modifier = Modifier.width(10.dp))
                         Text("Removendo…", style = MaterialTheme.typography.bodySmall)
                     }

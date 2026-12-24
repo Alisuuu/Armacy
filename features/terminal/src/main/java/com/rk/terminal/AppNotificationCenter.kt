@@ -22,6 +22,7 @@ data class AppNotification(
     val level: NotificationLevel,
     val timeText: String,
     val unread: Boolean = true,
+    val targetMode: WorkspaceMode? = null,
 )
 
 object AppNotificationCenter {
@@ -35,6 +36,7 @@ object AppNotificationCenter {
         title: String,
         detail: String = "",
         level: NotificationLevel = NotificationLevel.INFO,
+        targetMode: WorkspaceMode? = null,
     ) {
         val timeStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
         items.add(
@@ -46,6 +48,7 @@ object AppNotificationCenter {
                 level = level,
                 timeText = timeStr,
                 unread = true,
+                targetMode = targetMode,
             ),
         )
         if (items.size > 30) {
@@ -65,6 +68,42 @@ object AppNotificationCenter {
         items.clear()
     }
 
+    fun onGradlePhaseTransition(old: GradlePhase, new: GradlePhase, detail: String) {
+        if (old == new) return
+        val wasRunning = old == GradlePhase.CONFIGURING || old == GradlePhase.EXECUTING
+        val isNowRunning = new == GradlePhase.CONFIGURING || new == GradlePhase.EXECUTING
+        when {
+            !wasRunning && isNowRunning ->
+                push(
+                    strings.omarchy_notif_gradle_started.getString(),
+                    detail.ifBlank { strings.omarchy_notif_gradle_started_desc.getString() },
+                    NotificationLevel.INFO,
+                    targetMode = WorkspaceMode.BUILD,
+                )
+            new == GradlePhase.SUCCESS ->
+                push(
+                    strings.omarchy_notif_gradle_done.getString(),
+                    detail.ifBlank { strings.omarchy_notif_gradle_done_desc.getString() },
+                    NotificationLevel.SUCCESS,
+                    targetMode = WorkspaceMode.BUILD,
+                )
+            new == GradlePhase.FAILED ->
+                push(
+                    strings.omarchy_notif_gradle_failed.getString(),
+                    detail.ifBlank { strings.omarchy_notif_gradle_failed_desc.getString() },
+                    NotificationLevel.ERROR,
+                    targetMode = WorkspaceMode.BUILD,
+                )
+            wasRunning && (new == GradlePhase.IDLE || new == GradlePhase.DAEMON_IDLE) ->
+                push(
+                    strings.omarchy_notif_gradle_cancelled.getString(),
+                    strings.omarchy_notif_gradle_cancelled_desc.getString(),
+                    NotificationLevel.WARN,
+                    targetMode = WorkspaceMode.BUILD,
+                )
+        }
+    }
+
     fun onBuildStatusTransition(old: BuildRunner.Status, new: BuildRunner.Status) {
         if (old == new) return
         when (new) {
@@ -73,24 +112,28 @@ object AppNotificationCenter {
                     strings.omarchy_notif_gradle_started.getString(),
                     strings.omarchy_notif_gradle_started_desc.getString(),
                     NotificationLevel.INFO,
+                    targetMode = WorkspaceMode.BUILD,
                 )
             BuildRunner.Status.SUCCESS ->
                 push(
                     strings.omarchy_notif_gradle_done.getString(),
                     strings.omarchy_notif_gradle_done_desc.getString(),
                     NotificationLevel.SUCCESS,
+                    targetMode = WorkspaceMode.BUILD,
                 )
             BuildRunner.Status.FAILED ->
                 push(
                     strings.omarchy_notif_gradle_failed.getString(),
                     strings.omarchy_notif_gradle_failed_desc.getString(),
                     NotificationLevel.ERROR,
+                    targetMode = WorkspaceMode.BUILD,
                 )
             BuildRunner.Status.CANCELLED ->
                 push(
                     strings.omarchy_notif_gradle_cancelled.getString(),
                     strings.omarchy_notif_gradle_cancelled_desc.getString(),
                     NotificationLevel.WARN,
+                    targetMode = WorkspaceMode.BUILD,
                 )
             else -> Unit
         }

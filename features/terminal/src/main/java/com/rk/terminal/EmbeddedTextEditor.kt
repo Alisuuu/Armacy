@@ -66,6 +66,7 @@ import com.rk.resources.strings
 import com.rk.terminal.design.DesignMode
 import com.rk.terminal.design.DesignState
 import com.rk.theme.OmarchyTokens
+import com.rk.theme.TuiProgressBar
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -402,31 +403,6 @@ fun EmbeddedTextEditor(
                             }
                         }
 
-                        // Alternar Split
-                        IconButton(
-                            onClick = onToggleSplit,
-                            modifier = Modifier.size(32.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(drawables.refresh),
-                                contentDescription = com.rk.resources.strings.omarchy_split_screen.getString(),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(17.dp),
-                            )
-                        }
-
-                        // Fechar
-                        IconButton(
-                            onClick = onClose,
-                            modifier = Modifier.size(32.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = com.rk.resources.strings.omarchy_close.getString(),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
                     }
 
                     // Barra de busca expansível
@@ -457,7 +433,7 @@ fun EmbeddedTextEditor(
             // Corpo de Edição
             if (isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                    TuiProgressBar(widthChars = 16, color = OmarchyTokens.Cyan, showPercent = false)
                 }
             } else if (blockedReason != null) {
                 Box(

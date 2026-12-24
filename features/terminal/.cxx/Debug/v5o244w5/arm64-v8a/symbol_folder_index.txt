@@ -1,1 +1,0 @@
-/sdcard/Download/dev/azterm/projeto/features/terminal/build/intermediates/cxx/Debug/v5o244w5/obj/arm64-v8a
